@@ -1,0 +1,20 @@
+# Files left out of the release ZIP (used by bin/build-zip.sh).
+/.git
+/.github
+/.gitignore
+/.distignore
+/.gitattributes
+/.wp-env.json
+/bin
+/build
+/docs
+/tests
+/node_modules
+/vendor
+/phpcs.xml.dist
+/composer.lock
+/server.json
+/CHANGELOG.md
+/README.md
+/*.zip
+.DS_Store

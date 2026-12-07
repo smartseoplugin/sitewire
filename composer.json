@@ -1,0 +1,45 @@
+{
+	"name": "sitewire/sitewire",
+	"description": "Turn a WordPress site into an MCP server so AI assistants like Claude can work with it safely.",
+	"type": "wordpress-plugin",
+	"license": "GPL-2.0-or-later",
+	"homepage": "https://github.com/smartseoplugin/sitewire",
+	"authors": [
+		{
+			"name": "Smart Leading",
+			"homepage": "https://smartleading.net/"
+		}
+	],
+	"keywords": [ "wordpress", "mcp", "model-context-protocol", "abilities-api", "ai", "claude" ],
+	"require": {
+		"php": ">=7.4",
+		"automattic/jetpack-autoloader": "^5.0 || ^6.0",
+		"wordpress/mcp-adapter": "^0.7.2"
+	},
+	"require-dev": {
+		"dealerdirect/phpcodesniffer-composer-installer": "^1.0",
+		"php-parallel-lint/php-parallel-lint": "^1.4",
+		"phpcompatibility/phpcompatibility-wp": "^2.1 || ^3.0@alpha",
+		"wp-coding-standards/wpcs": "^3.1"
+	},
+	"config": {
+		"platform": {
+			"php": "7.4.33"
+		},
+		"sort-packages": true,
+		"optimize-autoloader": true,
+		"preferred-install": "dist",
+		"allow-plugins": {
+			"automattic/jetpack-autoloader": true,
+			"dealerdirect/phpcodesniffer-composer-installer": true
+		}
+	},
+	"minimum-stability": "dev",
+	"prefer-stable": true,
+	"scripts": {
+		"lint": "parallel-lint --exclude vendor --exclude node_modules .",
+		"phpcs": "phpcs",
+		"phpcbf": "phpcbf",
+		"build": "bash bin/build-zip.sh"
+	}
+}

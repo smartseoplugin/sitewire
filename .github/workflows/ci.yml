@@ -1,0 +1,64 @@
+name: CI
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  lint:
+    name: PHP lint (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        php: [ '7.4', '8.1', '8.3', '8.4' ]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          coverage: none
+          tools: composer
+      - run: composer install --no-interaction --no-progress
+      - run: composer lint
+
+  phpcs:
+    name: Coding standards (PHPCS + WPCS)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer, cs2pr
+      - run: composer install --no-interaction --no-progress
+      - run: vendor/bin/phpcs -q --report=checkstyle | cs2pr
+
+  e2e:
+    name: End-to-end (OAuth + MCP on a real WordPress)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          extensions: pdo_sqlite, sqlite3
+          tools: composer
+      - run: composer install --no-dev --no-interaction --no-progress
+      - name: Abilities with "Run PHP code" off
+        run: bash tests/run-e2e.sh
+      - name: Abilities with "Run PHP code" on (sandbox + crash recovery)
+        run: SITEWIRE_CODE=1 bash tests/run-e2e.sh
+      - name: Show WordPress debug log
+        if: failure()
+        run: cat tests/.site/wp/wp-content/debug.log || true

@@ -1,0 +1,34 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "io.github.smartseoplugin/sitewire",
+  "title": "Sitewire for WordPress",
+  "description": "WordPress plugin that turns your own site into an MCP server for Claude, ChatGPT and Codex: posts, pages, menus, files, options, users and Yoast SEO.",
+  "version": "0.2.0",
+  "websiteUrl": "https://github.com/smartseoplugin/sitewire",
+  "repository": {
+    "url": "https://github.com/smartseoplugin/sitewire",
+    "source": "github"
+  },
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://{site_domain}/wp-json/sitewire/mcp",
+      "variables": {
+        "site_domain": {
+          "description": "The domain of your WordPress site with the Sitewire plugin installed, for example example.com",
+          "isRequired": true
+        }
+      }
+    },
+    {
+      "type": "streamable-http",
+      "url": "https://{site_domain}/wp-json/sitewire/mcp/tools",
+      "variables": {
+        "site_domain": {
+          "description": "The domain of your WordPress site with the Sitewire plugin installed, for example example.com",
+          "isRequired": true
+        }
+      }
+    }
+  ]
+}

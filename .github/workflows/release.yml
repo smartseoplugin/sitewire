@@ -1,0 +1,32 @@
+name: Release
+
+# Push a tag like v0.2.0 to build the ZIP and create a GitHub release.
+on:
+  push:
+    tags: [ 'v*' ]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          coverage: none
+          tools: composer
+      - name: Lint and coding standards
+        run: |
+          composer install --no-interaction --no-progress
+          composer lint
+          vendor/bin/phpcs -q
+      - name: Build ZIP (also checks every version number matches the tag)
+        run: bash bin/build-zip.sh
+      - name: Create GitHub release
+        uses: softprops/action-gh-release@v2
+        with:
+          files: build/sitewire-*.zip
+          generate_release_notes: true

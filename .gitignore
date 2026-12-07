@@ -1,0 +1,10 @@
+# Composer packages are installed by CI and bundled into the release ZIP.
+/vendor/
+/build/
+*.zip
+.phpcs-cache
+node_modules/
+.DS_Store
+.idea/
+.vscode/
+/tests/.site/
