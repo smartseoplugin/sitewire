@@ -9,6 +9,7 @@ namespace Sitewire\Abilities;
 
 use Sitewire\Path_Guard;
 use Sitewire\Sandbox;
+use Sitewire\Settings;
 
 defined( 'ABSPATH' ) || exit;
 
@@ -218,7 +219,7 @@ final class File_Abilities extends Base {
 		if ( strlen( $content ) > self::MAX_WRITE ) {
 			return new \WP_Error( 'sitewire_too_big', 'Content is larger than 2 MB.' );
 		}
-		if ( Path_Guard::is_php( $abs ) ) {
+		if ( Path_Guard::is_php( $abs ) && Settings::has_code_feature() ) {
 			$content = Sandbox::add_direct_access_guard( $content );
 			try {
 				token_get_all( $content, TOKEN_PARSE );
@@ -268,7 +269,7 @@ final class File_Abilities extends Base {
 				return new \WP_Error( 'sitewire_no_dir', 'The folder does not exist and could not be created.' );
 			}
 		}
-		if ( Path_Guard::is_php( $abs ) ) {
+		if ( Path_Guard::is_php( $abs ) && Settings::has_code_feature() ) {
 			Sandbox::ensure_dir();
 		}
 		if ( false === file_put_contents( $abs, $content ) ) { // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_file_put_contents

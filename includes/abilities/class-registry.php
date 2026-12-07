@@ -69,7 +69,7 @@ final class Registry {
 		$read_only = (bool) Settings::get( 'read_only', false );
 
 		foreach ( self::GROUPS as $group => $class ) {
-			if ( ! Settings::group_enabled( $group ) || ! $class::available() ) {
+			if ( ! class_exists( $class ) || ! Settings::group_enabled( $group ) || ! $class::available() ) {
 				continue;
 			}
 			foreach ( $class::definitions() as $short => $def ) {
@@ -90,6 +90,9 @@ final class Registry {
 	public static function catalog() {
 		$out = array();
 		foreach ( self::GROUPS as $group => $class ) {
+			if ( ! class_exists( $class ) ) {
+				continue;
+			}
 			foreach ( $class::definitions() as $short => $def ) {
 				$out[ $group ][ 'sitewire/' . $short ] = array(
 					'label'    => $def['label'],

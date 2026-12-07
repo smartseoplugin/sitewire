@@ -3,7 +3,7 @@
   "name": "io.github.smartseoplugin/sitewire",
   "title": "Sitewire for WordPress",
   "description": "WordPress plugin that turns your own site into an MCP server for Claude, ChatGPT and Codex: posts, pages, menus, files, options, users and Yoast SEO.",
-  "version": "0.2.0",
+  "version": "0.2.1",
   "websiteUrl": "https://github.com/smartseoplugin/sitewire",
   "repository": {
     "url": "https://github.com/smartseoplugin/sitewire",

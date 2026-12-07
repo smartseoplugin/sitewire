@@ -5,6 +5,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.2.1] - 2026-12-07
+
+### Added
+- WordPress.org build: `bash bin/build-zip.sh --wporg` makes `sitewire-X.Y.Z-wordpress-org.zip` without the PHP sandbox and "Run PHP code". In that build PHP files can never be written. The GitHub build is unchanged.
+- Credits and links to Smart Leading (plugin author, readme, settings page).
+
+### Changed
+- `readme.txt` describes the WordPress.org build.
+
 ## [0.2.0] - 2026-12-06
 
 ### Added
@@ -26,5 +35,6 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Dry-run option on every destructive ability.
 - Settings screen: ability group switches, read-only mode, rate limit, connected apps with Disconnect, and an activity log of every ability call.
 
-[Unreleased]: https://github.com/smartseoplugin/sitewire/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/smartseoplugin/sitewire/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/smartseoplugin/sitewire/releases/tag/v0.2.1
 [0.2.0]: https://github.com/smartseoplugin/sitewire/releases/tag/v0.2.0

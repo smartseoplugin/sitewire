@@ -23,8 +23,10 @@ jobs:
           composer install --no-interaction --no-progress
           composer lint
           vendor/bin/phpcs -q
-      - name: Build ZIP (also checks every version number matches the tag)
-        run: bash bin/build-zip.sh
+      - name: Build ZIPs (also checks every version number matches the tag)
+        run: |
+          bash bin/build-zip.sh
+          bash bin/build-zip.sh --wporg
       - name: Create GitHub release
         uses: softprops/action-gh-release@v2
         with:

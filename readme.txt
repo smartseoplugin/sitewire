@@ -1,10 +1,10 @@
-=== Sitewire – MCP Server for AI Assistants ===
-Contributors: YOUR-WPORG-USERNAME
+=== Sitewire ===
+Contributors: smartseoplugin
 Tags: mcp, ai, claude, chatgpt, oauth
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.0
+Stable tag: 0.2.1
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -33,9 +33,8 @@ Sitewire is made by [Smart Leading](https://smartleading.net/).
 * Media: create a short-lived, single-use upload link for one file.
 * SEO: read and update Yoast SEO title, description, focus keyphrase and more (only when Yoast SEO is active).
 * Options: read and update site settings. Important settings need an extra "confirm".
-* Files: list, read, write, edit and delete files. wp-admin, wp-includes and wp-config.php are always blocked. PHP files can only be written in a sandbox folder.
+* Files: list, read, write, edit and delete files. wp-admin, wp-includes and wp-config.php are always blocked, and PHP files can never be written.
 * Users (off by default): list, create, update and delete users.
-* Run PHP code (off by default, administrators only): run PHP code in the sandbox, with automatic crash recovery.
 
 **Safety first**
 
@@ -44,7 +43,6 @@ Sitewire is made by [Smart Leading](https://smartleading.net/).
 * Delete and other destructive actions support a "dry run" that shows what would happen.
 * Rate limits on sign-in and on MCP calls.
 * An activity log shows who did what, from which app, and when. Secrets are hidden in the log.
-* If a sandbox PHP file crashes your site, Sitewire turns that file off and the site comes back on the next page load.
 * You can see and revoke every connected app at any time.
 
 == Installation ==
@@ -73,13 +71,13 @@ Both give the same abilities. Use the main address (`/wp-json/sitewire/mcp`) for
 
 By default, only users who can "manage_options" (administrators). Developers can change this with the `sitewire_connect_capability` filter. Each action still checks the user's own permissions.
 
-= Is "Run PHP code" safe? =
+= Can the AI run code or install plugins? =
 
-It is powerful, so it is off by default and only administrators can use it. It cannot be switched on if `DISALLOW_FILE_MODS` or `SITEWIRE_DISABLE_CODE` is set in wp-config.php. Only switch it on if you trust the AI assistant and the people who can connect.
+No. Sitewire cannot run PHP code, write PHP files, or install plugins and themes. File changes are blocked completely when `DISALLOW_FILE_MODS` is set in wp-config.php.
 
-= My site broke after a sandbox file was added. What now? =
+= How do I stop an app from accessing my site? =
 
-Sitewire turns off a sandbox file that causes a fatal error, so the next page load should work. If not, add `define( 'SITEWIRE_SAFE_MODE', true );` to wp-config.php. This stops all sandbox files from loading. Then fix or delete the file in wp-content/sitewire-sandbox/.
+Go to Settings → Sitewire → Connections and click Disconnect. Its tokens stop working at once. You can also switch off any ability group, or turn on read-only mode.
 
 = Will this slow down my site? =
 
@@ -87,7 +85,7 @@ No. Sitewire only does work when an MCP request comes in. All its database write
 
 = Does it work on multisite? =
 
-It works per site. File and code abilities need a super admin on multisite.
+It works per site. File abilities need a super admin on multisite.
 
 == External services ==
 
@@ -104,6 +102,10 @@ When an MCP client connects using a "client ID metadata document" (its client ID
 
 == Changelog ==
 
+= 0.2.1 =
+* Credits and links to Smart Leading.
+* Ready for the WordPress.org plugin directory.
+
 = 0.2.0 =
 * New tools address for ChatGPT and Codex (`/wp-json/sitewire/mcp/tools`): every ability is its own tool, with read-only hints.
 * Setup steps for ChatGPT and Codex on the Connect tab.
@@ -111,9 +113,12 @@ When an MCP client connects using a "client ID metadata document" (its client ID
 * Up to 10 connected sessions per user.
 
 = 0.1.0 =
-* First release: MCP server over Streamable HTTP, OAuth 2.1 (PKCE, dynamic client registration, client metadata documents), Application Passwords, 9 ability groups, dry runs, rate limits, activity log and crash-safe PHP sandbox.
+* First release: MCP server over Streamable HTTP, OAuth 2.1 (PKCE, dynamic client registration, client metadata documents), Application Passwords, ability groups, dry runs, rate limits and activity log.
 
 == Upgrade Notice ==
+
+= 0.2.1 =
+Small update: credits and directory readiness.
 
 = 0.2.0 =
 Adds a tools address and setup steps for ChatGPT and Codex.

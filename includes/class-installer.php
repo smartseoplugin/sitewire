@@ -38,7 +38,9 @@ final class Installer {
 	 */
 	public static function activate() {
 		self::create_tables();
-		Sandbox::ensure_dir();
+		if ( Settings::has_code_feature() ) {
+			Sandbox::ensure_dir();
+		}
 		if ( ! wp_next_scheduled( self::CRON_HOOK ) ) {
 			wp_schedule_event( time() + HOUR_IN_SECONDS, 'daily', self::CRON_HOOK );
 		}
@@ -133,48 +135,62 @@ final class Installer {
 	}
 
 	/**
-	 * Daily clean-up: expired tokens, unused clients, old log rows. Small batches only.
+	 * Daily clean-up: expired tokens, unused clients, old log rows. Small batches only
+	 * (at most 20 batches of self::BATCH rows per table per run).
 	 */
 	public static function daily_cleanup() {
 		global $wpdb;
-		$now = gmdate( 'Y-m-d H:i:s' );
-
-		self::delete_in_batches( self::table( 'tokens' ), $wpdb->prepare( 'expires_at < %s', $now ) );
-
-		// Clients that registered but never finished connecting within a day.
-		$cutoff  = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
 		$tokens  = self::table( 'tokens' );
 		$clients = self::table( 'clients' );
-		self::delete_in_batches(
-			$clients,
-			// phpcs:ignore WordPress.DB.PreparedSQLPlaceholders.UnquotedComplexPlaceholder
-			$wpdb->prepare( "last_used_at IS NULL AND created_at < %s AND client_id NOT IN (SELECT client_id FROM {$tokens})", $cutoff ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-		);
+		$log     = self::table( 'log' );
+		$now     = gmdate( 'Y-m-d H:i:s' );
+		$cutoff  = gmdate( 'Y-m-d H:i:s', time() - DAY_IN_SECONDS );
+		$days    = (int) Settings::get( 'log_retention_days', 30 );
+		$old     = gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS );
 
-		$days = (int) Settings::get( 'log_retention_days', 30 );
-		self::delete_in_batches( self::table( 'log' ), $wpdb->prepare( 'created_at < %s', gmdate( 'Y-m-d H:i:s', time() - $days * DAY_IN_SECONDS ) ) );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery
+		for ( $i = 0; $i < 20; $i++ ) {
+			$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE expires_at < %s LIMIT %d', $tokens, $now, self::BATCH ) );
+			if ( ! self::delete_ids( $tokens, $ids ) ) {
+				break;
+			}
+		}
+
+		// Clients that registered but never finished connecting within a day.
+		for ( $i = 0; $i < 20; $i++ ) {
+			$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE last_used_at IS NULL AND created_at < %s AND client_id NOT IN (SELECT client_id FROM %i) LIMIT %d', $clients, $cutoff, $tokens, self::BATCH ) );
+			if ( ! self::delete_ids( $clients, $ids ) ) {
+				break;
+			}
+		}
+
+		for ( $i = 0; $i < 20; $i++ ) {
+			$ids = $wpdb->get_col( $wpdb->prepare( 'SELECT id FROM %i WHERE created_at < %s LIMIT %d', $log, $old, self::BATCH ) );
+			if ( ! self::delete_ids( $log, $ids ) ) {
+				break;
+			}
+		}
+		// phpcs:enable
 
 		Rate_Limiter::cleanup();
 	}
 
 	/**
-	 * Delete matching rows in batches of self::BATCH (at most 20 batches per run).
+	 * Delete rows by ID (one small statement).
 	 *
-	 * @param string $table Table name (trusted).
-	 * @param string $where Prepared WHERE clause.
+	 * @param string $table Table name.
+	 * @param array  $ids   Row IDs.
+	 * @return bool False when there was nothing to delete.
 	 */
-	private static function delete_in_batches( $table, $where ) {
+	private static function delete_ids( $table, $ids ) {
 		global $wpdb;
-		for ( $i = 0; $i < 20; $i++ ) {
-			$limit = (int) self::BATCH;
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery -- $where was prepared by the caller; $limit is an int.
-			$ids = $wpdb->get_col( "SELECT id FROM {$table} WHERE {$where} LIMIT {$limit}" );
-			if ( empty( $ids ) ) {
-				return;
-			}
-			$ids = implode( ',', array_map( 'absint', $ids ) );
-			// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-			$wpdb->query( "DELETE FROM {$table} WHERE id IN ({$ids})" );
+		if ( empty( $ids ) ) {
+			return false;
 		}
+		$ids          = array_map( 'absint', $ids );
+		$placeholders = implode( ',', array_fill( 0, count( $ids ), '%d' ) );
+		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders.UnfinishedPrepare -- $placeholders is only %d markers.
+		$wpdb->query( $wpdb->prepare( "DELETE FROM %i WHERE id IN ({$placeholders})", array_merge( array( $table ), $ids ) ) );
+		return true;
 	}
 }

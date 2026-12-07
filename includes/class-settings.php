@@ -45,7 +45,7 @@ final class Settings {
 	 * @return array<string, array{label:string, description:string, risk:string}>
 	 */
 	public static function groups() {
-		return array(
+		$groups = array(
 			'site'    => array(
 				'label'       => __( 'Site information', 'sitewire' ),
 				'description' => __( 'Read WordPress, PHP, theme and plugin details so the AI understands your site.', 'sitewire' ),
@@ -92,6 +92,23 @@ final class Settings {
 				'risk'        => 'critical',
 			),
 		);
+
+		// The WordPress.org build has no PHP sandbox: no "Run PHP code" group, and no PHP file writes.
+		if ( ! self::has_code_feature() ) {
+			unset( $groups['code'] );
+			$groups['files']['description'] = __( 'Read, list, write, edit and delete files. wp-admin, wp-includes and wp-config.php are always blocked. PHP files can never be written.', 'sitewire' );
+		}
+		return $groups;
+	}
+
+	/**
+	 * Does this copy of Sitewire include the PHP sandbox ("Run PHP code")?
+	 * The GitHub build does; the WordPress.org build leaves those files out.
+	 *
+	 * @return bool
+	 */
+	public static function has_code_feature() {
+		return class_exists( __NAMESPACE__ . '\\Sandbox' ) && class_exists( __NAMESPACE__ . '\\Abilities\\Code_Abilities' );
 	}
 
 	/**
@@ -148,6 +165,9 @@ final class Settings {
 	 * @return bool
 	 */
 	public static function group_enabled( $group ) {
+		if ( 'code' === $group && ! self::has_code_feature() ) {
+			return false;
+		}
 		$groups  = self::get( 'groups', array() );
 		$enabled = ! empty( $groups[ $group ] );
 
@@ -171,6 +191,9 @@ final class Settings {
 	 * @return bool
 	 */
 	public static function code_allowed_by_config() {
+		if ( ! self::has_code_feature() ) {
+			return false;
+		}
 		if ( defined( 'DISALLOW_FILE_MODS' ) && DISALLOW_FILE_MODS ) {
 			return false;
 		}

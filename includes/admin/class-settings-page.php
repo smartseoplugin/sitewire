@@ -386,6 +386,7 @@ final class Settings_Page {
 					<th scope="row"><label for="sw-keep"><?php esc_html_e( 'Keep activity log for', 'sitewire' ); ?></label></th>
 					<td><input id="sw-keep" type="number" min="1" max="365" class="small-text" name="<?php echo esc_attr( $name ); ?>[log_retention_days]" value="<?php echo esc_attr( $settings['log_retention_days'] ); ?>"> <?php esc_html_e( 'days', 'sitewire' ); ?></td>
 				</tr>
+				<?php if ( Settings::has_code_feature() ) : ?>
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Sandbox files', 'sitewire' ); ?></th>
 					<td>
@@ -401,6 +402,7 @@ final class Settings_Page {
 						</p>
 					</td>
 				</tr>
+				<?php endif; ?>
 				<tr>
 					<th scope="row"><?php esc_html_e( 'Shared MCP Adapter endpoint', 'sitewire' ); ?></th>
 					<td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[allow_default_server]" value="1" <?php checked( $settings['allow_default_server'] ); ?>> <?php esc_html_e( 'Also allow /wp-json/mcp/mcp-adapter-default-server. Leave off so all AI access goes through Sitewire (with its rate limit).', 'sitewire' ); ?></label></td>

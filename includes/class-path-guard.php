@@ -151,18 +151,22 @@ final class Path_Guard {
 			return new \WP_Error( 'sitewire_file_mods_off', 'File changes are turned off on this site (DISALLOW_FILE_MODS in wp-config.php).' );
 		}
 		$name         = strtolower( basename( $abs ) );
+		$has_sandbox  = Settings::has_code_feature();
 		$server_files = in_array( $name, array( '.htaccess', '.user.ini', 'php.ini', 'web.config' ), true );
-		$sandbox_own  = 'index.php' === $name && Sandbox::is_sandbox_file( $abs ) && ! Sandbox::is_sandbox_file( dirname( $abs ) );
+		$sandbox_own  = $has_sandbox && 'index.php' === $name && Sandbox::is_sandbox_file( $abs ) && ! Sandbox::is_sandbox_file( dirname( $abs ) );
 		if ( $server_files || $sandbox_own ) {
 			return new \WP_Error( 'sitewire_blocked', $name . ' controls the web server or WordPress itself and cannot be changed through Sitewire.' );
 		}
 		if ( self::inside( $abs, self::real( SITEWIRE_DIR ) ) ) {
 			return new \WP_Error( 'sitewire_blocked', 'Sitewire\'s own files cannot be changed through Sitewire.' );
 		}
-		if ( false !== strpos( $abs, '/.runtime/' ) && Sandbox::is_sandbox_file( $abs ) ) {
+		if ( $has_sandbox && false !== strpos( $abs, '/.runtime/' ) && Sandbox::is_sandbox_file( $abs ) ) {
 			return new \WP_Error( 'sitewire_blocked', 'The sandbox .runtime folder is managed by Sitewire.' );
 		}
 		if ( preg_match( self::PHP_EXT, $name ) ) {
+			if ( ! $has_sandbox ) {
+				return new \WP_Error( 'sitewire_php_blocked', 'Sitewire cannot write PHP files: this version has no PHP sandbox.' );
+			}
 			if ( ! Sandbox::is_sandbox_file( $abs ) ) {
 				return new \WP_Error( 'sitewire_php_outside_sandbox', 'PHP files can only be written in the sandbox folder: ' . Sandbox::dir() . ' (they load like small plugins, with crash protection).' );
 			}

@@ -4,9 +4,9 @@ Listing on WordPress.org lets people install Sitewire from **Plugins → Add New
 
 ## Before you submit
 
-1. Create a WordPress.org account. Put your username in `Contributors:` in `readme.txt` (replace `YOUR-WPORG-USERNAME`).
+1. The WordPress.org account is `smartseoplugin` (it is in `Contributors:` in `readme.txt`).
 2. Check the plugin slug is free: `https://wordpress.org/plugins/sitewire/` should show "not found". If it is taken, choose another name and change the slug, text domain and folder name everywhere.
-3. Build the ZIP: `composer build`. Install it on a clean site with `WP_DEBUG` on and check for errors and notices.
+3. Build the WordPress.org ZIP: `bash bin/build-zip.sh --wporg`. It leaves out the PHP sandbox and "Run PHP code" (`includes/class-sandbox.php` and `includes/abilities/class-code-abilities.php`); the plugin notices they are missing and turns that feature off. Always submit this ZIP, never the GitHub one. Install it on a clean site with `WP_DEBUG` on and check for errors and notices.
 4. Run the [Plugin Check](https://wordpress.org/plugins/plugin-check/) plugin on that site and fix what it reports.
 5. Check `readme.txt` with the [readme validator](https://wordpress.org/plugins/developers/readme-validator/).
 
@@ -29,10 +29,10 @@ WordPress.org uses SVN, not Git:
 svn checkout https://plugins.svn.wordpress.org/sitewire sitewire-svn
 cd sitewire-svn
 # Put the contents of the built ZIP (not the folder itself) into trunk/
-rm -rf trunk/* && unzip -q ../build/sitewire-0.1.0.zip -d /tmp/sw && cp -R /tmp/sw/sitewire/. trunk/
+rm -rf trunk/* && unzip -q ../build/sitewire-0.2.1-wordpress-org.zip -d /tmp/sw && cp -R /tmp/sw/sitewire/. trunk/
 svn add --force trunk
-svn cp trunk tags/0.1.0
-svn commit -m "Release 0.1.0" --username YOUR-WPORG-USERNAME
+svn cp trunk tags/0.2.1
+svn commit -m "Release 0.2.1" --username smartseoplugin
 ```
 
 Banners, icons and screenshots go in the top-level `assets/` folder of SVN (for example `banner-772x250.png`, `icon-256x256.png`, `screenshot-1.png`).

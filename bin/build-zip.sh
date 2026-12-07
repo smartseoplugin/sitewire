@@ -1,8 +1,17 @@
 #!/usr/bin/env bash
 # Build the installable release ZIP: build/sitewire-<version>.zip
 # It contains the plugin plus the MCP Adapter (installed with Composer, no dev tools).
+#
+#   bash bin/build-zip.sh           GitHub build (includes "Run PHP code")
+#   bash bin/build-zip.sh --wporg   WordPress.org build: build/sitewire-<version>-wordpress-org.zip
+#                                   leaves out the PHP sandbox and "Run PHP code" ability.
 set -euo pipefail
 cd "$(dirname "$0")/.."
+
+edition="github"
+if [ "${1:-}" = "--wporg" ]; then
+	edition="wporg"
+fi
 
 version=$(sed -n 's/^ \* Version: *//p' sitewire.php | tr -d '[:space:]')
 constant=$(sed -n "s/^define( 'SITEWIRE_VERSION', '\(.*\)' );/\1/p" sitewire.php)
@@ -19,14 +28,21 @@ if [ -n "${GITHUB_REF_NAME:-}" ] && [ "${GITHUB_REF_NAME#v}" != "$version" ]; th
 	exit 1
 fi
 
-rm -rf build
+rm -rf build/sitewire
 mkdir -p build/sitewire
 rsync -a --exclude-from=.distignore ./ build/sitewire/
+zip_name="sitewire-$version.zip"
+if [ "$edition" = "wporg" ]; then
+	rm -f build/sitewire/includes/class-sandbox.php build/sitewire/includes/abilities/class-code-abilities.php
+	zip_name="sitewire-$version-wordpress-org.zip"
+fi
 cp composer.json composer.lock build/sitewire/ 2>/dev/null || true
 (
 	cd build/sitewire
 	composer install --no-dev --optimize-autoloader --no-interaction --no-progress --quiet
 	rm -f composer.lock
 )
-(cd build && zip -qr "sitewire-$version.zip" sitewire)
-echo "Built build/sitewire-$version.zip ($(du -h "build/sitewire-$version.zip" | cut -f1))"
+rm -f "build/$zip_name"
+(cd build && zip -qr "$zip_name" sitewire)
+rm -rf build/sitewire
+echo "Built build/$zip_name ($(du -h "build/$zip_name" | cut -f1))"

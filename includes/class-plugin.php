@@ -40,8 +40,10 @@ final class Plugin {
 	private function boot() {
 		Installer::maybe_upgrade();
 
-		// Crash-safe sandbox loader runs as early as possible.
-		Sandbox::boot();
+		// Crash-safe sandbox loader runs as early as possible (not in the WordPress.org build).
+		if ( Settings::has_code_feature() ) {
+			Sandbox::boot();
+		}
 
 		// OAuth discovery documents (/.well-known/...) are answered before WordPress routing.
 		OAuth\Discovery::boot();

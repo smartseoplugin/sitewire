@@ -91,8 +91,8 @@ final class Store {
 	public static function get_client( $client_id ) {
 		global $wpdb;
 		$table = Installer::table( 'clients' );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE client_id = %s", $client_id ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE client_id = %s', $table, $client_id ), ARRAY_A );
 		if ( ! $row ) {
 			return null;
 		}
@@ -163,10 +163,10 @@ final class Store {
 		global $wpdb;
 		$clients = Installer::table( 'clients' );
 		$tokens  = Installer::table( 'tokens' );
-		// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		$rows  = $wpdb->get_results( "SELECT client_id, client_name, client_type, redirect_uris, created_at, last_used_at FROM {$clients} ORDER BY id DESC LIMIT 200", ARRAY_A );
+		// phpcs:disable WordPress.DB.DirectDatabaseQuery
+		$rows  = $wpdb->get_results( $wpdb->prepare( 'SELECT client_id, client_name, client_type, redirect_uris, created_at, last_used_at FROM %i ORDER BY id DESC LIMIT 200', $clients ), ARRAY_A );
 		$links = $wpdb->get_results(
-			$wpdb->prepare( "SELECT client_id, user_id, COUNT(*) AS n FROM {$tokens} WHERE token_type IN ('access','refresh') AND expires_at > %s GROUP BY client_id, user_id", self::now() ),
+			$wpdb->prepare( "SELECT client_id, user_id, COUNT(*) AS n FROM %i WHERE token_type IN ('access','refresh') AND expires_at > %s GROUP BY client_id, user_id", $tokens, self::now() ),
 			ARRAY_A
 		);
 		// phpcs:enable
@@ -231,8 +231,8 @@ final class Store {
 			return null;
 		}
 		$table = Installer::table( 'tokens' );
-		// phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared, WordPress.DB.DirectDatabaseQuery
-		$row = $wpdb->get_row( $wpdb->prepare( "SELECT * FROM {$table} WHERE token_hash = %s AND token_type = %s AND expires_at > %s", self::hash( $raw ), $type, self::now() ), ARRAY_A );
+		// phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$row = $wpdb->get_row( $wpdb->prepare( 'SELECT * FROM %i WHERE token_hash = %s AND token_type = %s AND expires_at > %s', $table, self::hash( $raw ), $type, self::now() ), ARRAY_A );
 		return $row ? $row : null;
 	}
 

@@ -146,6 +146,10 @@ The end-to-end test needs `php`, `composer`, `python3`, `curl`, `unzip` and `rsy
 
 More guides are in [docs/](docs/): [releasing](docs/releasing.md), [MCP Registry](docs/mcp-registry.md), [WordPress.org](docs/wordpress-org.md), [maintaining](docs/maintaining.md).
 
+## GitHub build and WordPress.org build
+
+The ZIP on the [Releases](../../releases) page includes everything above. The WordPress.org build (`sitewire-X.Y.Z-wordpress-org.zip`, also used for the plugin directory) leaves out **Run PHP code** and the PHP sandbox, and never writes PHP files. Everything else is the same.
+
 ## Who makes Sitewire
 
 Sitewire is built and maintained by [Smart Leading](https://smartleading.net/). Need help connecting AI assistants to your WordPress site? Visit [smartleading.net](https://smartleading.net/).
