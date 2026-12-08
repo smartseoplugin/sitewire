@@ -156,7 +156,8 @@ final class Rest_Routes {
 
 	/**
 	 * Does the requested redirect URI match a registered one? For loopback
-	 * addresses the port may differ (RFC 8252 section 7.3).
+	 * addresses only the port may differ (RFC 8252 section 7.3); scheme, host,
+	 * path and query must be the same.
 	 *
 	 * @param string   $requested  Requested URI.
 	 * @param string[] $registered Registered URIs.
@@ -174,6 +175,7 @@ final class Rest_Routes {
 			$reg = wp_parse_url( $uri );
 			if ( ! empty( $reg['host'] ) && strtolower( $reg['host'] ) === strtolower( $req['host'] )
 				&& ( isset( $reg['path'] ) ? $reg['path'] : '' ) === ( isset( $req['path'] ) ? $req['path'] : '' )
+				&& ( isset( $reg['query'] ) ? $reg['query'] : '' ) === ( isset( $req['query'] ) ? $req['query'] : '' )
 				&& 'http' === strtolower( (string) $reg['scheme'] ) ) {
 				return true;
 			}
@@ -201,10 +203,16 @@ final class Rest_Routes {
 	/**
 	 * Find a client: registered (dynamic) or a Client ID Metadata Document URL.
 	 *
-	 * @param string $client_id Client ID.
+	 * A metadata document is only downloaded when $allow_fetch is true (the
+	 * consent screen, for a signed-in user who may connect apps) and the site
+	 * owner switched on client metadata documents. The token endpoint and the
+	 * public authorize address never make outgoing requests.
+	 *
+	 * @param string $client_id   Client ID.
+	 * @param bool   $allow_fetch May download a client metadata document.
 	 * @return array|null
 	 */
-	public static function find_client( $client_id ) {
+	public static function find_client( $client_id, $allow_fetch = false ) {
 		if ( ! is_string( $client_id ) || '' === $client_id || strlen( $client_id ) > 191 ) {
 			return null;
 		}
@@ -213,7 +221,7 @@ final class Rest_Routes {
 			return $client;
 		}
 		$fresh = $client && strtotime( $client['created_at'] . ' UTC' ) > time() - DAY_IN_SECONDS;
-		if ( $fresh ) {
+		if ( $fresh || ! $allow_fetch || ! self::cimd_enabled() ) {
 			return $client;
 		}
 		$doc = self::fetch_client_metadata( $client_id );
@@ -226,6 +234,16 @@ final class Rest_Routes {
 			Store::create_client( $doc['client_name'], $doc['redirect_uris'], '', 'cimd', $client_id );
 		}
 		return Store::get_client( $client_id );
+	}
+
+	/**
+	 * Are client ID metadata documents switched on? Off by default: then
+	 * Sitewire never downloads anything, and apps use dynamic registration.
+	 *
+	 * @return bool
+	 */
+	public static function cimd_enabled() {
+		return (bool) Settings::get( 'allow_cimd', false ) && (bool) Settings::get( 'allow_registration', true );
 	}
 
 	/**
@@ -269,16 +287,17 @@ final class Rest_Routes {
 	/**
 	 * Check an authorization request. Used by the authorize route and the consent screen.
 	 *
-	 * @param array $p Request parameters.
+	 * @param array $p           Request parameters.
+	 * @param bool  $allow_fetch May download a client metadata document (see find_client()).
 	 * @return array|\WP_Error On success: client, redirect_uri, state, code_challenge, scope, resource.
 	 *                         WP_Error data has 'redirect' => false when we must not redirect back.
 	 */
-	public static function validate_authorize( array $p ) {
+	public static function validate_authorize( array $p, $allow_fetch = false ) {
 		$get = static function ( $key ) use ( $p ) {
 			return isset( $p[ $key ] ) && is_string( $p[ $key ] ) ? $p[ $key ] : '';
 		};
 
-		$client = self::find_client( $get( 'client_id' ) );
+		$client = self::find_client( $get( 'client_id' ), $allow_fetch );
 		if ( ! $client ) {
 			return new \WP_Error( 'invalid_client', 'Unknown client. Remove the connector in your AI app and add it again.', array( 'redirect' => false ) );
 		}
@@ -305,7 +324,7 @@ final class Rest_Routes {
 		}
 		$resource = $get( 'resource' );
 		if ( '' !== $resource && ! self::resource_ok( $resource ) ) {
-			return new \WP_Error( 'invalid_target', 'This server only issues tokens for its own MCP endpoint.', $base );
+			return new \WP_Error( 'invalid_target', 'This server only issues tokens for its own MCP addresses.', $base );
 		}
 
 		return array(
@@ -314,20 +333,25 @@ final class Rest_Routes {
 			'state'          => $get( 'state' ),
 			'code_challenge' => $challenge,
 			'scope'          => Discovery::SCOPE,
-			'resource'       => '' !== $resource ? $resource : untrailingslashit( Mcp_Server::endpoint_url() ),
+			'resource'       => '' !== $resource ? untrailingslashit( $resource ) : untrailingslashit( Mcp_Server::endpoint_url() ),
 		);
 	}
 
 	/**
-	 * The resource indicator must point at this site.
+	 * The resource indicator must be exactly one of this site's two MCP addresses.
 	 *
 	 * @param string $resource_url Resource URL.
 	 * @return bool
 	 */
-	private static function resource_ok( $resource_url ) {
-		$a = wp_parse_url( $resource_url );
-		$b = wp_parse_url( home_url() );
-		return ! empty( $a['host'] ) && ! empty( $b['host'] ) && strtolower( $a['host'] ) === strtolower( $b['host'] );
+	public static function resource_ok( $resource_url ) {
+		if ( ! is_string( $resource_url ) || '' === $resource_url ) {
+			return false;
+		}
+		$allowed = array(
+			untrailingslashit( Mcp_Server::endpoint_url( 'gateway' ) ),
+			untrailingslashit( Mcp_Server::endpoint_url( 'tools' ) ),
+		);
+		return in_array( untrailingslashit( $resource_url ), $allowed, true );
 	}
 
 	/* ------------------------------------------------------------- Routes */
@@ -403,6 +427,12 @@ final class Rest_Routes {
 		$params = $request->get_query_params();
 		$check  = self::validate_authorize( $params );
 
+		$client_id = isset( $params['client_id'] ) && is_string( $params['client_id'] ) ? $params['client_id'] : '';
+		if ( is_wp_error( $check ) && 'invalid_client' === $check->get_error_code() && 0 === strpos( $client_id, 'https://' ) && self::cimd_enabled() ) {
+			// New client metadata document: the consent screen downloads it once the user is signed in.
+			$check = null;
+		}
+
 		if ( is_wp_error( $check ) ) {
 			$data = $check->get_error_data();
 			if ( empty( $data['redirect'] ) ) {
@@ -418,7 +448,12 @@ final class Rest_Routes {
 				)
 			);
 		} else {
-			$keep     = array_intersect_key( $params, array_flip( array( 'response_type', 'client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method', 'state', 'scope', 'resource' ) ) );
+			$keep = array();
+			foreach ( array( 'response_type', 'client_id', 'redirect_uri', 'code_challenge', 'code_challenge_method', 'state', 'scope', 'resource' ) as $key ) {
+				if ( isset( $params[ $key ] ) && is_string( $params[ $key ] ) ) {
+					$keep[ $key ] = Consent::sanitize_param( $key, $params[ $key ] );
+				}
+			}
 			$location = add_query_arg( array_map( 'rawurlencode', array_merge( array( 'action' => Consent::ACTION ), $keep ) ), admin_url( 'admin-post.php' ) );
 		}
 

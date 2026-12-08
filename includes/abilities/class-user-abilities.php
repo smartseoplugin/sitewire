@@ -57,7 +57,7 @@ final class User_Abilities extends Base {
 				'input'       => array(
 					'username'          => self::str( 'Username (cannot be changed later).' ),
 					'email'             => self::str( 'Email address.' ),
-					'role'              => self::str( 'Role slug. Default subscriber.' ),
+					'role'              => self::str( 'Role slug. Default: the site\'s default role (usually subscriber).' ),
 					'first_name'        => self::str( 'First name.' ),
 					'last_name'         => self::str( 'Last name.' ),
 					'display_name'      => self::str( 'Public name.' ),
@@ -65,7 +65,15 @@ final class User_Abilities extends Base {
 				),
 				'permission'  => static function ( $input ) {
 					$ok = self::can( 'create_users' );
-					return true === $ok ? self::role_allowed( (string) self::arg( $input, 'role', 'subscriber' ) ) : $ok;
+					if ( true !== $ok ) {
+						return $ok;
+					}
+					$role = (string) self::arg( $input, 'role', get_option( 'default_role', 'subscriber' ) );
+					// Like wp-admin: any role other than the site's default role also needs promote_users.
+					if ( get_option( 'default_role', 'subscriber' ) !== $role ) {
+						$ok = self::can( 'promote_users' );
+					}
+					return true === $ok ? self::role_allowed( $role ) : $ok;
 				},
 				'execute'     => array( __CLASS__, 'create_user' ),
 			),
@@ -210,7 +218,7 @@ final class User_Abilities extends Base {
 				'user_login'   => sanitize_user( (string) $input['username'], true ),
 				'user_email'   => sanitize_email( (string) $input['email'] ),
 				'user_pass'    => wp_generate_password( 24, true, true ),
-				'role'         => (string) self::arg( $input, 'role', 'subscriber' ),
+				'role'         => (string) self::arg( $input, 'role', get_option( 'default_role', 'subscriber' ) ),
 				'first_name'   => (string) self::arg( $input, 'first_name', '' ),
 				'last_name'    => (string) self::arg( $input, 'last_name', '' ),
 				'display_name' => (string) self::arg( $input, 'display_name', '' ),

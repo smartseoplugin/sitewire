@@ -94,11 +94,30 @@ final class Settings {
 		);
 
 		// The WordPress.org build has no PHP sandbox: no "Run PHP code" group, and no PHP file writes.
-		if ( ! self::has_code_feature() ) {
-			unset( $groups['code'] );
+		if ( ! self::has_code_feature() && isset( $groups['files'] ) ) {
 			$groups['files']['description'] = __( 'Read, list, write, edit and delete files. wp-admin, wp-includes and wp-config.php are always blocked. PHP files can never be written.', 'sitewire' );
 		}
+		// Groups whose code is not in this build (the WordPress.org build has content tools only).
+		foreach ( array_keys( $groups ) as $key ) {
+			if ( ! self::group_available( $key ) ) {
+				unset( $groups[ $key ] );
+			}
+		}
 		return $groups;
+	}
+
+	/**
+	 * Is the code for an ability group included in this build?
+	 *
+	 * @param string $group Group key.
+	 * @return bool
+	 */
+	public static function group_available( $group ) {
+		$classes = Abilities\Registry::GROUPS;
+		if ( ! isset( $classes[ $group ] ) || ! class_exists( $classes[ $group ] ) ) {
+			return false;
+		}
+		return 'code' !== $group || self::has_code_feature();
 	}
 
 	/**
@@ -121,6 +140,7 @@ final class Settings {
 			'groups'               => self::DEFAULT_GROUPS,
 			'read_only'            => false,
 			'allow_registration'   => true,
+			'allow_cimd'           => false,
 			'rate_limit'           => 120,
 			'log_retention_days'   => 30,
 			'sandbox_autoload'     => true,
@@ -165,7 +185,7 @@ final class Settings {
 	 * @return bool
 	 */
 	public static function group_enabled( $group ) {
-		if ( 'code' === $group && ! self::has_code_feature() ) {
+		if ( ! self::group_available( $group ) ) {
 			return false;
 		}
 		$groups  = self::get( 'groups', array() );
@@ -226,7 +246,7 @@ final class Settings {
 		foreach ( array_keys( self::DEFAULT_GROUPS ) as $key ) {
 			$clean['groups'][ $key ] = ! empty( $input['groups'][ $key ] );
 		}
-		foreach ( array( 'read_only', 'allow_registration', 'sandbox_autoload', 'allow_default_server' ) as $flag ) {
+		foreach ( array( 'read_only', 'allow_registration', 'allow_cimd', 'sandbox_autoload', 'allow_default_server' ) as $flag ) {
 			$clean[ $flag ] = ! empty( $input[ $flag ] );
 		}
 		$clean['rate_limit']         = isset( $input['rate_limit'] ) ? max( 0, min( 10000, absint( $input['rate_limit'] ) ) ) : $defaults['rate_limit'];

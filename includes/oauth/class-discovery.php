@@ -103,11 +103,13 @@ final class Discovery {
 			'token_endpoint_auth_methods_supported' => array( 'none', 'client_secret_post', 'client_secret_basic' ),
 			'revocation_endpoint_auth_methods_supported' => array( 'none', 'client_secret_post', 'client_secret_basic' ),
 			'scopes_supported'                      => array( self::SCOPE ),
-			'client_id_metadata_document_supported' => true,
 			'authorization_response_iss_parameter_supported' => true,
 		);
 		if ( Settings::get( 'allow_registration', true ) ) {
 			$meta['registration_endpoint'] = rest_url( 'sitewire/v1/oauth/register' );
+		}
+		if ( Rest_Routes::cimd_enabled() ) {
+			$meta['client_id_metadata_document_supported'] = true;
 		}
 		return $meta;
 	}

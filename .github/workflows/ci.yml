@@ -57,8 +57,10 @@ jobs:
       - run: composer install --no-dev --no-interaction --no-progress
       - name: Abilities with "Run PHP code" off
         run: bash tests/run-e2e.sh
-      - name: Abilities with "Run PHP code" on (sandbox + crash recovery)
-        run: SITEWIRE_CODE=1 bash tests/run-e2e.sh
+      - name: Abilities with "Run PHP code" on, client metadata documents on
+        run: SITEWIRE_CODE=1 SITEWIRE_CIMD=1 bash tests/run-e2e.sh
+      - name: WordPress.org build (content tools only)
+        run: SITEWIRE_WPORG=1 bash tests/run-e2e.sh
       - name: Show WordPress debug log
         if: failure()
         run: cat tests/.site/wp/wp-content/debug.log || true

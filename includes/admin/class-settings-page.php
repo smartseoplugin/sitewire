@@ -31,10 +31,24 @@ final class Settings_Page {
 	public static function boot() {
 		add_action( 'admin_menu', array( __CLASS__, 'menu' ) );
 		add_action( 'admin_init', array( __CLASS__, 'register_setting' ) );
+		add_action( 'admin_init', array( __CLASS__, 'privacy_policy_text' ) );
 		add_action( 'admin_enqueue_scripts', array( __CLASS__, 'assets' ) );
 		add_action( 'admin_post_sitewire_revoke', array( __CLASS__, 'revoke' ) );
 		add_action( 'admin_post_sitewire_clear_log', array( __CLASS__, 'clear_log' ) );
 		add_filter( 'plugin_action_links_' . plugin_basename( SITEWIRE_FILE ), array( __CLASS__, 'action_links' ) );
+	}
+
+	/**
+	 * Suggested text for the site's privacy policy (Settings → Privacy).
+	 */
+	public static function privacy_policy_text() {
+		if ( ! function_exists( 'wp_add_privacy_policy_content' ) ) {
+			return;
+		}
+		$text  = '<p class="privacy-policy-tutorial">' . esc_html__( 'Sitewire stores this data in your own database only. It does not send it anywhere.', 'sitewire' ) . '</p>';
+		$text .= '<p><strong class="privacy-policy-tutorial">' . esc_html__( 'Suggested text:', 'sitewire' ) . ' </strong>';
+		$text .= esc_html__( 'When a site user connects an AI assistant (for example Claude or ChatGPT) to this website, we keep a record of the connected app and an activity log of each action the assistant takes: the user account, the app name, the action, whether it worked, the time and the IP address the request came from. This log is used for security and is kept for up to 30 days unless an administrator changes this. It is not shared with anyone.', 'sitewire' ) . '</p>';
+		wp_add_privacy_policy_content( 'Sitewire', wp_kses_post( $text ) );
 	}
 
 	/**
@@ -377,6 +391,13 @@ final class Settings_Page {
 				<tr>
 					<th scope="row"><?php esc_html_e( 'New connections', 'sitewire' ); ?></th>
 					<td><label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[allow_registration]" value="1" <?php checked( $settings['allow_registration'] ); ?>> <?php esc_html_e( 'Allow AI apps to register themselves (needed for "Add custom connector"). Each connection still needs your approval.', 'sitewire' ); ?></label></td>
+				</tr>
+				<tr>
+					<th scope="row"><?php esc_html_e( 'Client metadata documents', 'sitewire' ); ?></th>
+					<td>
+						<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[allow_cimd]" value="1" <?php checked( $settings['allow_cimd'] ); ?>> <?php esc_html_e( 'Let AI apps identify themselves with a web address (client ID metadata document).', 'sitewire' ); ?></label>
+						<p class="description"><?php esc_html_e( 'Off by default. When on, and you approve a new app, Sitewire downloads that app\'s small public JSON file (for example https://chatgpt.com/oauth/client.json) to read its name and return address. No site data is sent. When off, apps register themselves instead and nothing is downloaded.', 'sitewire' ); ?></p>
+					</td>
 				</tr>
 				<tr>
 					<th scope="row"><label for="sw-rate"><?php esc_html_e( 'Rate limit', 'sitewire' ); ?></label></th>

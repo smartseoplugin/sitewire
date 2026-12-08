@@ -99,10 +99,7 @@ final class Content_Abilities extends Base {
 						return new \WP_Error( 'sitewire_bad_type', 'Unknown post type.' );
 					}
 					$ok = self::can( $type->cap->create_posts );
-					if ( true === $ok && in_array( self::arg( $input, 'status' ), array( 'publish', 'future' ), true ) ) {
-						$ok = self::can( $type->cap->publish_posts );
-					}
-					return $ok;
+					return true === $ok ? self::can_set_status_and_author( $type, $input ) : $ok;
 				},
 				'execute'     => array( __CLASS__, 'create_post' ),
 			),
@@ -115,11 +112,11 @@ final class Content_Abilities extends Base {
 				'permission'  => static function ( $input ) {
 					$id = (int) self::arg( $input, 'id', 0 );
 					$ok = self::can( 'edit_post', $id );
-					if ( true === $ok && in_array( self::arg( $input, 'status' ), array( 'publish', 'future' ), true ) ) {
-						$type = get_post_type_object( (string) get_post_type( $id ) );
-						$ok   = $type ? self::can( $type->cap->publish_posts ) : $ok;
+					if ( true !== $ok ) {
+						return $ok;
 					}
-					return $ok;
+					$type = get_post_type_object( (string) get_post_type( $id ) );
+					return $type ? self::can_set_status_and_author( $type, $input ) : new \WP_Error( 'sitewire_not_found', 'Post not found.' );
 				},
 				'execute'     => array( __CLASS__, 'update_post' ),
 			),
@@ -138,6 +135,32 @@ final class Content_Abilities extends Base {
 				'execute'     => array( __CLASS__, 'delete_post' ),
 			),
 		);
+	}
+
+	/**
+	 * Publishing (publish, private, future) needs the post type's publish
+	 * capability, and giving a post to another author needs edit_others_posts,
+	 * the same rules as the WordPress editor.
+	 *
+	 * @param \WP_Post_Type $type  Post type.
+	 * @param array         $input Input.
+	 * @return true|\WP_Error
+	 */
+	private static function can_set_status_and_author( $type, $input ) {
+		if ( in_array( self::arg( $input, 'status' ), array( 'publish', 'private', 'future' ), true ) ) {
+			$ok = self::can( $type->cap->publish_posts );
+			if ( true !== $ok ) {
+				return $ok;
+			}
+		}
+		$author = (int) self::arg( $input, 'author', 0 );
+		if ( $author && get_current_user_id() !== $author ) {
+			if ( ! get_userdata( $author ) ) {
+				return new \WP_Error( 'sitewire_bad_author', 'That author does not exist.' );
+			}
+			return self::can( $type->cap->edit_others_posts );
+		}
+		return true;
 	}
 
 	/**

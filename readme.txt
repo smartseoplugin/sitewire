@@ -4,15 +4,15 @@ Tags: mcp, ai, claude, chatgpt, oauth
 Requires at least: 6.9
 Tested up to: 7.1
 Requires PHP: 7.4
-Stable tag: 0.2.1
+Stable tag: 0.3.0
 License: GPLv2 or later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
-Connect Claude, ChatGPT, Codex and other AI assistants to your WordPress site as an MCP server, with OAuth sign-in and an activity log.
+Let Claude, ChatGPT and Codex write posts, fix menus and update SEO on your WordPress site, through a secure MCP server.
 
 == Description ==
 
-Sitewire turns your WordPress site into an MCP (Model Context Protocol) server. AI assistants such as Claude, ChatGPT and Codex can then read and manage your site for you: write drafts, fix menus, update SEO fields, look at files and more.
+Sitewire turns your WordPress site into an MCP (Model Context Protocol) server. AI assistants such as Claude, ChatGPT and Codex can then read and manage your site for you: write drafts, edit pages, fix menus, add media and update SEO fields.
 
 It is built on the WordPress Abilities API (in core since WordPress 6.9) and the official WordPress MCP Adapter.
 
@@ -22,24 +22,23 @@ Sitewire is made by [Smart Leading](https://smartleading.net/).
 
 * Main address, for Claude and Claude Code: `https://your-site.com/wp-json/sitewire/mcp`. It shows 3 tools; the AI looks up the abilities it needs.
 * Tools address, for ChatGPT and Codex: `https://your-site.com/wp-json/sitewire/mcp/tools`. It shows every ability as its own tool, marked read-only or not, so ChatGPT only asks you to confirm changes.
-* Sign in with OAuth 2.1 (PKCE, dynamic client registration and client metadata documents). Add the address in your AI app and approve it on your site. No keys to copy.
+* Sign in with OAuth 2.1 (PKCE and dynamic client registration). Add the address in your AI app and approve it on your site. No keys to copy.
 * Or use a WordPress Application Password for scripts and other tools.
 
 **What the assistant can do** (each group can be switched on or off)
 
-* Site: a summary of the site, theme, plugins and settings.
+Sitewire is a content tool. It works with posts, pages, menus, media and SEO fields. It cannot change files, users, plugins, themes or site settings, and it cannot run code.
+
+* Site: a read-only summary of the site (name, addresses, WordPress and PHP versions, theme, plugins and menu locations).
 * Posts and pages: list, read, create (as drafts by default), update and trash.
 * Menus: list, create, add, edit and remove items, set locations.
 * Media: create a short-lived, single-use upload link for one file.
 * SEO: read and update Yoast SEO title, description, focus keyphrase and more (only when Yoast SEO is active).
-* Options: read and update site settings. Important settings need an extra "confirm".
-* Files: list, read, write, edit and delete files. wp-admin, wp-includes and wp-config.php are always blocked, and PHP files can never be written.
-* Users (off by default): list, create, update and delete users.
 
 **Safety first**
 
 * Every action checks the WordPress capabilities of the signed-in user.
-* Risky groups are off until you switch them on. A "read-only" switch turns off every change.
+* A "read-only" switch turns off every change. Publishing needs the user's own publish permission.
 * Delete and other destructive actions support a "dry run" that shows what would happen.
 * Rate limits on sign-in and on MCP calls.
 * An activity log shows who did what, from which app, and when. Secrets are hidden in the log.
@@ -71,9 +70,9 @@ Both give the same abilities. Use the main address (`/wp-json/sitewire/mcp`) for
 
 By default, only users who can "manage_options" (administrators). Developers can change this with the `sitewire_connect_capability` filter. Each action still checks the user's own permissions.
 
-= Can the AI run code or install plugins? =
+= Can the AI run code, change files or install plugins? =
 
-No. Sitewire cannot run PHP code, write PHP files, or install plugins and themes. File changes are blocked completely when `DISALLOW_FILE_MODS` is set in wp-config.php.
+No. Sitewire only works with content: posts, pages, menus, media and SEO fields. It cannot run code, change files, manage users, change site settings, or install plugins and themes.
 
 = How do I stop an app from accessing my site? =
 
@@ -85,13 +84,17 @@ No. Sitewire only does work when an MCP request comes in. All its database write
 
 = Does it work on multisite? =
 
-It works per site. File abilities need a super admin on multisite.
+Yes, it works per site.
+
+= What does Sitewire store? =
+
+Connected apps, hashed tokens (never the tokens themselves) and an activity log of each AI action: the user, the app, the action, the result, the time and the IP address. It all stays in your own database. Old log entries are deleted automatically (30 days by default).
 
 == External services ==
 
-Sitewire does not send data to any outside service by itself.
+Sitewire does not send data to any outside service. It has no servers of its own, collects no data and has no tracking.
 
-When an MCP client connects using a "client ID metadata document" (its client ID is an https:// address, for example ChatGPT uses https://chatgpt.com/oauth/client.json), Sitewire downloads that small JSON document from the address the client gave, to read the client's name and allowed redirect addresses. Only the request needed to fetch that document is made; no site data is sent. This happens only during sign-in, and only for clients that use this method.
+There is one optional setting, "Client metadata documents", which is off by default. If a site administrator switches it on, then when an AI app identifies itself with a web address (for example ChatGPT uses https://chatgpt.com/oauth/client.json) and a signed-in administrator opens the approval screen, Sitewire downloads that small public JSON file from the app's own address to read the app's name and return address. Only a plain GET request for that file is made; no site data, user data or tokens are sent. The file belongs to the AI app's maker (for example OpenAI for ChatGPT: terms https://openai.com/policies/terms-of-use/ and privacy policy https://openai.com/policies/privacy-policy/; Anthropic for Claude: terms https://www.anthropic.com/legal/consumer-terms and privacy policy https://www.anthropic.com/legal/privacy).
 
 == Screenshots ==
 
@@ -101,6 +104,14 @@ When an MCP client connects using a "client ID metadata document" (its client ID
 4. The activity log.
 
 == Changelog ==
+
+= 0.3.0 =
+* Content tools only: posts and pages, menus, media upload links, Yoast SEO fields and a site summary.
+* Client metadata documents are now off by default. Sitewire makes no outside requests unless you switch them on.
+* Stricter sign-in: the token must be for one of this site's two MCP addresses, and local app return addresses must match exactly (only the port may change).
+* Publishing, private and scheduled posts need the user's publish permission; giving a post to another author needs permission to edit others' posts.
+* Uploads are turned off in read-only mode.
+* Suggested privacy policy text (Settings → Privacy).
 
 = 0.2.1 =
 * Credits and links to Smart Leading.
@@ -116,6 +127,9 @@ When an MCP client connects using a "client ID metadata document" (its client ID
 * First release: MCP server over Streamable HTTP, OAuth 2.1 (PKCE, dynamic client registration, client metadata documents), Application Passwords, ability groups, dry runs, rate limits and activity log.
 
 == Upgrade Notice ==
+
+= 0.3.0 =
+Security and permission improvements. If an AI app stops working, remove it and connect it again.
 
 = 0.2.1 =
 Small update: credits and directory readiness.

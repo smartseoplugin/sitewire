@@ -4,7 +4,8 @@
 #
 #   bash bin/build-zip.sh           GitHub build (includes "Run PHP code")
 #   bash bin/build-zip.sh --wporg   WordPress.org build: build/sitewire-<version>-wordpress-org.zip
-#                                   leaves out the PHP sandbox and "Run PHP code" ability.
+#                                   content tools only: leaves out the PHP sandbox, "Run PHP code",
+#                                   and the Files, Users and Options ability groups.
 set -euo pipefail
 cd "$(dirname "$0")/.."
 
@@ -33,7 +34,12 @@ mkdir -p build/sitewire
 rsync -a --exclude-from=.distignore ./ build/sitewire/
 zip_name="sitewire-$version.zip"
 if [ "$edition" = "wporg" ]; then
-	rm -f build/sitewire/includes/class-sandbox.php build/sitewire/includes/abilities/class-code-abilities.php
+	rm -f build/sitewire/includes/class-sandbox.php \
+		build/sitewire/includes/class-path-guard.php \
+		build/sitewire/includes/abilities/class-code-abilities.php \
+		build/sitewire/includes/abilities/class-file-abilities.php \
+		build/sitewire/includes/abilities/class-user-abilities.php \
+		build/sitewire/includes/abilities/class-option-abilities.php
 	zip_name="sitewire-$version-wordpress-org.zip"
 fi
 cp composer.json composer.lock build/sitewire/ 2>/dev/null || true

@@ -6,7 +6,7 @@ Listing on WordPress.org lets people install Sitewire from **Plugins → Add New
 
 1. The WordPress.org account is `smartseoplugin` (it is in `Contributors:` in `readme.txt`).
 2. Check the plugin slug is free: `https://wordpress.org/plugins/sitewire/` should show "not found". If it is taken, choose another name and change the slug, text domain and folder name everywhere.
-3. Build the WordPress.org ZIP: `bash bin/build-zip.sh --wporg`. It leaves out the PHP sandbox and "Run PHP code" (`includes/class-sandbox.php` and `includes/abilities/class-code-abilities.php`); the plugin notices they are missing and turns that feature off. Always submit this ZIP, never the GitHub one. Install it on a clean site with `WP_DEBUG` on and check for errors and notices.
+3. Build the WordPress.org ZIP: `bash bin/build-zip.sh --wporg`. It is content tools only: it leaves out the PHP sandbox, `class-path-guard.php`, and the Run PHP code, Files, Users and Options ability classes. The plugin notices they are missing and hides those groups. Test it with `SITEWIRE_WPORG=1 bash tests/run-e2e.sh`. Always submit this ZIP, never the GitHub one. Install it on a clean site with `WP_DEBUG` on and check for errors and notices.
 4. Run the [Plugin Check](https://wordpress.org/plugins/plugin-check/) plugin on that site and fix what it reports.
 5. Check `readme.txt` with the [readme validator](https://wordpress.org/plugins/developers/readme-validator/).
 
@@ -16,9 +16,9 @@ Upload `build/sitewire-X.Y.Z.zip` at <https://wordpress.org/plugins/developers/a
 
 ## Things reviewers may ask about
 
-- **"Run PHP code" and file editing.** Reviewers are careful with plugins that run code or change files. Be ready to explain: it is off by default, administrators only, blocked by `DISALLOW_FILE_MODS`, uses no `eval`, keeps PHP files in a protected sandbox folder, and logs every call. They may still ask you to remove it from the WordPress.org version. If so, a simple option is to remove `includes/abilities/class-code-abilities.php` and the `code` group from the WordPress.org build and keep the full version on GitHub.
+- **Remote administration.** The first review (December 2026) said that letting an AI app change files, users and site settings counts as remote administration, which needs an independent security audit. So since 0.3.0 the WordPress.org build has content tools only. Do not add file, user, option, plugin or code abilities to the WordPress.org build without talking to the review team first. The full version stays on GitHub.
 - **Bundled libraries in `vendor/`.** The MCP Adapter and its dependencies are GPL-compatible and included on purpose. List them in the readme if asked. Make sure the ZIP contains no dev tools (the build uses `composer install --no-dev`).
-- **Outside requests.** The "External services" part of `readme.txt` explains the only one (fetching a client's metadata document during sign-in).
+- **Outside requests.** The "External services" part of `readme.txt` explains the only one: fetching a client's metadata document during sign-in, which only happens when the "Client metadata documents" setting is on (off by default).
 - **Trademarks.** Don't use "WordPress" or "Claude" at the start of the plugin name.
 
 ## After approval: publishing with SVN

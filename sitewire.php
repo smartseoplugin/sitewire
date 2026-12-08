@@ -3,7 +3,7 @@
  * Plugin Name:       Sitewire
  * Plugin URI:        https://github.com/smartseoplugin/sitewire
  * Description:       Turns your WordPress site into an MCP server, so AI assistants like Claude, ChatGPT and Codex can read and manage it safely. Built on the WordPress Abilities API and the official MCP Adapter.
- * Version:           0.2.1
+ * Version:           0.3.0
  * Requires at least: 6.9
  * Requires PHP:      7.4
  * Author:            Smart Leading
@@ -17,7 +17,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'SITEWIRE_VERSION', '0.2.1' );
+define( 'SITEWIRE_VERSION', '0.3.0' );
 define( 'SITEWIRE_FILE', __FILE__ );
 define( 'SITEWIRE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'SITEWIRE_URL', plugin_dir_url( __FILE__ ) );

@@ -97,7 +97,7 @@ final class Bearer_Auth {
 		}
 		$client = Store::get_client( $row['client_id'] );
 		$user   = get_userdata( (int) $row['user_id'] );
-		if ( ! $client || ! $user ) {
+		if ( ! $client || ! $user || ! Rest_Routes::resource_ok( (string) $row['resource'] ) ) {
 			self::$invalid = true;
 			return $user_id;
 		}

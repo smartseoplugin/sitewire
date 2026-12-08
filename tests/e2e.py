@@ -216,6 +216,8 @@ check("execute get-site-info", data.get("success") and site.get("current_user", 
 err, data = mcp.run("sitewire/create-post", {"title": "Hello from Sitewire", "content": "<!-- wp:paragraph --><p>Test</p><!-- /wp:paragraph -->", "tags": ["mcp"]})
 post_id = data.get("data", {}).get("post", {}).get("id") if data.get("success") else None
 check("create-post (draft)", post_id and data["data"]["post"]["status"] == "draft", data)
+err, data = mcp.run("sitewire/create-post", {"title": "Bad author", "author": 999999})
+check("create-post refuses an author that does not exist", not data.get("success"), data)
 err, data = mcp.run("sitewire/update-post", {"id": post_id, "title": "Hello again"})
 check("update-post", data.get("success") and data["data"]["post"]["title"] == "Hello again", data)
 err, data = mcp.run("sitewire/get-post", {"id": post_id})
@@ -234,30 +236,45 @@ menu_id = data.get("data", {}).get("menu_id")
 err, data = mcp.run("sitewire/add-menu-item", {"menu_id": menu_id, "title": "Home", "url": BASE + "/"})
 check("create menu + add item", menu_id and data.get("success"), data)
 
-err, data = mcp.run("sitewire/update-option", {"name": "blogname", "value": "Sitewire Test Renamed"})
-check("update-option (normal option)", data.get("success"), data)
-err, data = mcp.run("sitewire/update-option", {"name": "siteurl", "value": "http://evil.example"})
-check("update-option refuses protected option without confirm", not data.get("success") and "confirm" in data.get("error", ""), data)
-err, data = mcp.run("sitewire/get-option", {"name": "sitewire_settings"})
-check("Sitewire's own settings are locked", not data.get("success"), data)
+WPORG = bool(os.environ.get("SITEWIRE_WPORG"))
+if WPORG:
+    check("WordPress.org build: no options, files or users abilities",
+          not any(a.startswith(("sitewire/update-option", "sitewire/read-file", "sitewire/create-user", "sitewire/execute-php")) for a in abilities), abilities)
+if "sitewire/update-option" in abilities:
+    err, data = mcp.run("sitewire/update-option", {"name": "blogname", "value": "Sitewire Test Renamed"})
+    check("update-option (normal option)", data.get("success"), data)
+    err, data = mcp.run("sitewire/update-option", {"name": "siteurl", "value": "http://evil.example"})
+    check("update-option refuses protected option without confirm", not data.get("success") and "confirm" in data.get("error", ""), data)
+    err, data = mcp.run("sitewire/get-option", {"name": "sitewire_settings"})
+    check("Sitewire's own settings are locked", not data.get("success"), data)
 
-err, data = mcp.run("sitewire/read-file", {"path": "wp-config.php"})
-check("read-file blocks wp-config.php", not data.get("success") and "wp-config" in data.get("error", ""), data)
-err, data = mcp.run("sitewire/read-file", {"path": "wp-includes/version.php"})
-check("read-file blocks wp-includes", not data.get("success"), data)
-err, data = mcp.run("sitewire/read-file", {"path": "wp-content/../wp-config.php"})
-check("read-file blocks .. tricks", not data.get("success"), data)
-err, data = mcp.run("sitewire/write-file", {"path": "wp-content/themes/evil.php", "content": "<?php echo 1;"})
-check("write-file refuses PHP outside sandbox", not data.get("success") and "sandbox" in data.get("error", ""), data)
-err, data = mcp.run("sitewire/write-file", {"path": "wp-content/uploads/sitewire-e2e/note.txt", "content": "hello world"})
-check("write-file text file", data.get("success"), data)
-err, data = mcp.run("sitewire/edit-file", {"path": "wp-content/uploads/sitewire-e2e/note.txt", "old_text": "world", "new_text": "Sitewire"})
-err2, data2 = mcp.run("sitewire/read-file", {"path": "wp-content/uploads/sitewire-e2e/note.txt"})
-check("edit-file + read-file", data.get("success") and data2.get("data", {}).get("content") == "hello Sitewire", (data, data2))
-err, data = mcp.run("sitewire/list-directory", {"path": "wp-content/uploads/sitewire-e2e"})
-check("list-directory", data.get("success") and len(data["data"]["entries"]) == 1, data)
-err, data = mcp.run("sitewire/delete-file", {"path": "wp-content/uploads/sitewire-e2e/note.txt"})
-check("delete-file", data.get("success"), data)
+    err, data = mcp.run("sitewire/update-option", {"name": " siteurl ", "value": "http://evil.example"})
+    check("update-option: padded name still needs confirm", not data.get("success") and "confirm" in data.get("error", ""), data)
+    err, data = mcp.run("sitewire/update-option", {"name": "SITEURL", "value": "http://evil.example"})
+    check("update-option: upper-case name still needs confirm", not data.get("success") and "confirm" in data.get("error", ""), data)
+else:
+    print("SKIP options checks (not in this build)")
+
+if "sitewire/read-file" in abilities:
+    err, data = mcp.run("sitewire/read-file", {"path": "wp-config.php"})
+    check("read-file blocks wp-config.php", not data.get("success") and "wp-config" in data.get("error", ""), data)
+    err, data = mcp.run("sitewire/read-file", {"path": "wp-includes/version.php"})
+    check("read-file blocks wp-includes", not data.get("success"), data)
+    err, data = mcp.run("sitewire/read-file", {"path": "wp-content/../wp-config.php"})
+    check("read-file blocks .. tricks", not data.get("success"), data)
+    err, data = mcp.run("sitewire/write-file", {"path": "wp-content/themes/evil.php", "content": "<?php echo 1;"})
+    check("write-file refuses PHP outside sandbox", not data.get("success") and "sandbox" in data.get("error", ""), data)
+    err, data = mcp.run("sitewire/write-file", {"path": "wp-content/uploads/sitewire-e2e/note.txt", "content": "hello world"})
+    check("write-file text file", data.get("success"), data)
+    err, data = mcp.run("sitewire/edit-file", {"path": "wp-content/uploads/sitewire-e2e/note.txt", "old_text": "world", "new_text": "Sitewire"})
+    err2, data2 = mcp.run("sitewire/read-file", {"path": "wp-content/uploads/sitewire-e2e/note.txt"})
+    check("edit-file + read-file", data.get("success") and data2.get("data", {}).get("content") == "hello Sitewire", (data, data2))
+    err, data = mcp.run("sitewire/list-directory", {"path": "wp-content/uploads/sitewire-e2e"})
+    check("list-directory", data.get("success") and len(data["data"]["entries"]) == 1, data)
+    err, data = mcp.run("sitewire/delete-file", {"path": "wp-content/uploads/sitewire-e2e/note.txt"})
+    check("delete-file", data.get("success"), data)
+else:
+    print("SKIP files checks (not in this build)")
 
 if not os.environ.get("SITEWIRE_CODE"):
     err, data = mcp.run("sitewire/execute-php", {"code": "return 1+1;"})
@@ -375,8 +392,51 @@ def oauth_code(client_id, redirect_uri, resource, expect_name=None):
 
 login()
 
-# ChatGPT: Client ID Metadata Document (its client_id is an https URL), stable redirect URI.
-if os.environ.get("SITEWIRE_OFFLINE"):
+# ChatGPT (default): dynamic client registration with its fixed redirect address.
+st, h, body = req("POST", asm["registration_endpoint"], {"client_name": "ChatGPT", "redirect_uris": [CHATGPT_REDIRECT],
+                                                         "grant_types": ["authorization_code", "refresh_token"],
+                                                         "token_endpoint_auth_method": "none"})
+gpt_id = json.loads(body).get("client_id", "") if st == 201 else ""
+check("ChatGPT (DCR): registers", bool(gpt_id), (st, body))
+loc, ver, stt, page = oauth_code(gpt_id, CHATGPT_REDIRECT, MCP_TOOLS)
+cbq = urllib.parse.parse_qs(urllib.parse.urlparse(loc).query)
+check("ChatGPT (DCR): approve redirects to chatgpt.com with code + state + iss",
+      loc.startswith(CHATGPT_REDIRECT + "?") and cbq.get("state") == [stt] and cbq.get("iss") == [issuer] and cbq.get("code"), loc)
+st, h, body = req("POST", asm["token_endpoint"], {"grant_type": "authorization_code", "code": (cbq.get("code") or [""])[0],
+                                                   "redirect_uri": CHATGPT_REDIRECT, "client_id": gpt_id,
+                                                   "code_verifier": ver, "resource": MCP_TOOLS}, form=True)
+check("ChatGPT (DCR): public-client token exchange", st == 200 and "access_token" in body, body)
+if st == 200:
+    gpt_tok = json.loads(body)["access_token"]
+    saved = list(jar)
+    jar.clear()
+    tm = Mcp({"Authorization": "Bearer " + gpt_tok}, MCP_TOOLS)
+    st, r = tm.call("tools/list")
+    tools = {t["name"]: t for t in r.get("result", {}).get("tools", [])}
+    print("     tools address lists:", ", ".join(sorted(tools)))
+    check("tools address: each ability is a tool (short names)", "get-site-info" in tools and "list-posts" in tools and "delete-post" in tools
+          and "mcp-adapter-execute-ability" not in tools, list(tools))
+    ann = lambda n: tools.get(n, {}).get("annotations", {})
+    check("tools address: read tools are marked read-only", ann("list-posts").get("readOnlyHint") is True, ann("list-posts"))
+    check("tools address: delete is marked destructive, not read-only",
+          ann("delete-post").get("readOnlyHint") is not True and ann("delete-post").get("destructiveHint") is True, ann("delete-post"))
+    err, data = tm.tool("get-site-info", {"include_plugins": False})
+    check("tools address: call get-site-info directly", not err and data.get("site", {}).get("name"), data)
+    err, data = tm.tool("delete-post", {"id": 1, "dry_run": True})
+    check("tools address: dry run works directly", not err and data.get("dry_run") is True, data)
+    for c in saved:
+        jar.set_cookie(c)
+
+# Client ID Metadata Documents: off by default, so nothing is downloaded.
+CIMD = bool(os.environ.get("SITEWIRE_CIMD"))
+check("CIMD advertised only when switched on", bool(asm.get("client_id_metadata_document_supported")) == CIMD, asm)
+if not CIMD:
+    v0 = secrets.token_urlsafe(48)
+    q = {"response_type": "code", "client_id": CHATGPT_CLIENT, "redirect_uri": CHATGPT_REDIRECT, "state": "x", "code_challenge_method": "S256",
+         "code_challenge": base64.urlsafe_b64encode(hashlib.sha256(v0.encode()).digest()).rstrip(b"=").decode()}
+    st, h, body = req("GET", asm["authorization_endpoint"] + "?" + urllib.parse.urlencode(q))
+    check("CIMD off: an https client_id is refused (no download)", st == 400 and "invalid_client" in body, (st, body[:200]))
+elif os.environ.get("SITEWIRE_OFFLINE"):
     print("SKIP ChatGPT CIMD checks (SITEWIRE_OFFLINE is set)")
 else:
     loc, ver, stt, page = oauth_code(CHATGPT_CLIENT, CHATGPT_REDIRECT, MCP_TOOLS)
@@ -388,26 +448,6 @@ else:
                                                        "redirect_uri": CHATGPT_REDIRECT, "client_id": CHATGPT_CLIENT,
                                                        "code_verifier": ver, "resource": MCP_TOOLS}, form=True)
     check("ChatGPT (CIMD): public-client token exchange", st == 200 and "access_token" in body, body)
-    if st == 200:
-        gpt_tok = json.loads(body)["access_token"]
-        saved = list(jar)
-        jar.clear()
-        tm = Mcp({"Authorization": "Bearer " + gpt_tok}, MCP_TOOLS)
-        st, r = tm.call("tools/list")
-        tools = {t["name"]: t for t in r.get("result", {}).get("tools", [])}
-        print("     tools address lists:", ", ".join(sorted(tools)))
-        check("tools address: each ability is a tool (short names)", "get-site-info" in tools and "list-posts" in tools and "delete-post" in tools
-              and "mcp-adapter-execute-ability" not in tools, list(tools))
-        ann = lambda n: tools.get(n, {}).get("annotations", {})
-        check("tools address: read tools are marked read-only", ann("list-posts").get("readOnlyHint") is True, ann("list-posts"))
-        check("tools address: delete is marked destructive, not read-only",
-              ann("delete-post").get("readOnlyHint") is not True and ann("delete-post").get("destructiveHint") is True, ann("delete-post"))
-        err, data = tm.tool("get-site-info", {"include_plugins": False})
-        check("tools address: call get-site-info directly", not err and data.get("site", {}).get("name"), data)
-        err, data = tm.tool("delete-post", {"id": 1, "dry_run": True})
-        check("tools address: dry run works directly", not err and data.get("dry_run") is True, data)
-        for c in saved:
-            jar.set_cookie(c)
 
 # Codex: dynamic registration with http://127.0.0.1/callback (no port); login uses a random port.
 st, h, body = req("POST", asm["registration_endpoint"], {"client_name": "Codex", "redirect_uris": ["http://127.0.0.1/callback"],
@@ -422,6 +462,16 @@ check("Codex: callback on a random port gets code + iss", loc.startswith(codex_c
 st, h, body = req("POST", asm["token_endpoint"], {"grant_type": "authorization_code", "code": (cbq.get("code") or [""])[0],
                                                    "redirect_uri": codex_cb, "client_id": codex_id, "code_verifier": ver, "resource": MCP}, form=True)
 check("Codex: token exchange", st == 200 and "access_token" in body, body)
+
+loc, ver, stt, page = oauth_code(codex_id, "http://127.0.0.1:51734/callback?next=evil", MCP)
+check("loopback redirect with a different query is refused", not loc.startswith("http://127.0.0.1"), (loc, page[:200]))
+v1 = secrets.token_urlsafe(48)
+q = {"response_type": "code", "client_id": codex_id, "redirect_uri": codex_cb, "state": "r", "code_challenge_method": "S256",
+     "resource": BASE + "/wp-json/wp/v2",
+     "code_challenge": base64.urlsafe_b64encode(hashlib.sha256(v1.encode()).digest()).rstrip(b"=").decode()}
+st, h, body = req("GET", asm["authorization_endpoint"] + "?" + urllib.parse.urlencode(q))
+loc = hget(h, "Location") or ""
+check("resource that is not an MCP address is refused", st == 302 and "error=invalid_target" in loc and "code=" not in loc, (st, loc))
 jar.clear()
 
 print()

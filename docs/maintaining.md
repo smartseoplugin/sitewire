@@ -40,7 +40,7 @@ The e2e test downloads the latest WordPress each run. To test a specific version
 
 ## Client compatibility
 
-`tests/e2e.py` also signs in the way ChatGPT does (its real client metadata document from `https://chatgpt.com/oauth/client.json`, needs internet; set `SITEWIRE_OFFLINE=1` to skip) and the way Codex does (`http://127.0.0.1/callback` registered without a port). If OpenAI or Anthropic change their sign-in, check their docs first:
+`tests/e2e.py` also signs in the way ChatGPT does (dynamic registration with its fixed redirect address; with `SITEWIRE_CIMD=1` also its real client metadata document from `https://chatgpt.com/oauth/client.json`, which needs internet; set `SITEWIRE_OFFLINE=1` to skip that) and the way Codex does (`http://127.0.0.1/callback` registered without a port). If OpenAI or Anthropic change their sign-in, check their docs first:
 
 - ChatGPT: <https://developers.openai.com/plugins/build/auth>
 - Codex: <https://developers.openai.com/codex/mcp>
@@ -52,7 +52,7 @@ The e2e test downloads the latest WordPress each run. To test a specific version
 
 - PHP syntax check on PHP 7.4, 8.1, 8.3 and 8.4.
 - PHPCS with the WordPress Coding Standards (rules in `phpcs.xml.dist`).
-- The end-to-end test, with "Run PHP code" off and on.
+- The end-to-end test, with "Run PHP code" off and on, and the content-only WordPress.org build (`SITEWIRE_WPORG=1`).
 
 ## Security reports
 

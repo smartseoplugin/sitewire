@@ -94,7 +94,7 @@ final class Rate_Limiter {
 	 */
 	public static function hit( $bucket, $max, $window ) {
 		$slot = (int) floor( time() / max( 1, $window ) );
-		$key  = 'sw_rl_' . md5( $bucket . '|' . $slot );
+		$key  = 'sitewire_rl_' . md5( $bucket . '|' . $slot );
 
 		if ( wp_using_ext_object_cache() ) {
 			wp_cache_add( $key, 0, 'sitewire', $window );

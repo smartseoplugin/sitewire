@@ -19,7 +19,7 @@ Sitewire turns a WordPress site into an **MCP server**, so AI assistants like **
 - Two addresses (MCP Streamable HTTP), same abilities and sign-in:
   - `https://YOUR-SITE/wp-json/sitewire/mcp`: 3 gateway tools. Best for **Claude** and **Claude Code**.
   - `https://YOUR-SITE/wp-json/sitewire/mcp/tools`: every ability as its own tool, with read-only hints. Best for **ChatGPT** and **Codex**.
-- Sign-in with **OAuth 2.1** (PKCE, dynamic client registration, client metadata documents). Works with Claude's "Add custom connector", `claude mcp add`, ChatGPT's "Add custom MCP server" and `codex mcp login`.
+- Sign-in with **OAuth 2.1** (PKCE, dynamic client registration, and client metadata documents if you switch them on). Works with Claude's "Add custom connector", `claude mcp add`, ChatGPT's "Add custom MCP server" and `codex mcp login`.
 - Or use a WordPress **Application Password**.
 - Built on the core **Abilities API** (WordPress 6.9+) and the official [WordPress MCP Adapter](https://github.com/WordPress/mcp-adapter).
 - Safe defaults: risky groups are off, capability checks on every action, dry runs, rate limits, an activity log and a crash-safe PHP sandbox.
@@ -65,7 +65,7 @@ Use ChatGPT on the web (chatgpt.com) to add it.
 
 1. Open [chatgpt.com/plugins](https://chatgpt.com/plugins), click **+** and choose **Add custom MCP server**.
 2. Give it a name. As **Server URL**, paste `https://YOUR-SITE/wp-json/sitewire/mcp/tools`.
-3. Choose **OAuth** for authentication. Leave the client ID and secret empty: ChatGPT identifies itself with its own client metadata document, and Sitewire supports that.
+3. Choose **OAuth** for authentication. Leave the client ID and secret empty: ChatGPT registers itself with your site.
 4. Accept the risk warning and click **Create as a plugin**. Log in to WordPress when asked and click **Approve**.
 5. In a chat, type **@** and pick your site.
 
@@ -162,7 +162,9 @@ More guides are in [docs/](docs/): [releasing](docs/releasing.md), [MCP Registry
 
 ## GitHub build and WordPress.org build
 
-The ZIP on the [Releases](../../releases) page includes everything above. The WordPress.org build (`sitewire-X.Y.Z-wordpress-org.zip`, also used for the plugin directory) leaves out **Run PHP code** and the PHP sandbox, and never writes PHP files. Everything else is the same.
+The ZIP on the [Releases](../../releases) page includes everything above. The WordPress.org build (`sitewire-X.Y.Z-wordpress-org.zip`, also used for the plugin directory) has **content tools only**: Site, Posts & pages, Menus, Media and SEO. It leaves out Options, Files, Users and Run PHP code.
+
+Client metadata documents are off by default in both builds (Settings → Sitewire → Settings). With them off, Sitewire never downloads anything, and ChatGPT registers itself instead.
 
 ## Who makes Sitewire
 

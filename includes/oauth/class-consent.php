@@ -49,11 +49,41 @@ final class Consent {
 		foreach ( $keys as $key ) {
 			// phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing
 			if ( isset( $_REQUEST[ $key ] ) && is_string( $_REQUEST[ $key ] ) ) {
-				// Values are checked strictly by validate_authorize(); keep them byte-exact.
-				$out[ $key ] = wp_unslash( $_REQUEST[ $key ] ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized
+				$out[ $key ] = self::sanitize_param( $key, wp_unslash( $_REQUEST[ $key ] ) ); // phpcs:ignore WordPress.Security.NonceVerification.Recommended, WordPress.Security.NonceVerification.Missing, WordPress.Security.ValidatedSanitizedInput.InputNotSanitized -- Sanitized by sanitize_param().
 			}
 		}
 		return $out;
+	}
+
+	/**
+	 * Sanitize one OAuth parameter. validate_authorize() then checks each value
+	 * strictly (for example, the redirect_uri must match a registered one exactly).
+	 *
+	 * @param string $key   Parameter name.
+	 * @param string $value Raw value (unslashed).
+	 * @return string
+	 */
+	public static function sanitize_param( $key, $value ) {
+		$value = substr( (string) $value, 0, 1000 );
+		switch ( $key ) {
+			case 'code_challenge':
+				return (string) preg_replace( '/[^A-Za-z0-9_-]/', '', $value );
+			case 'client_id':
+				if ( 0 !== strpos( $value, 'https://' ) ) {
+					return (string) preg_replace( '/[^A-Za-z0-9_-]/', '', $value );
+				}
+				return esc_url_raw( $value, array( 'https' ) );
+			case 'redirect_uri':
+			case 'resource':
+				$scheme = strtolower( (string) wp_parse_url( $value, PHP_URL_SCHEME ) );
+				if ( ! preg_match( '/^[a-z][a-z0-9+.-]*$/', $scheme ) ) {
+					return '';
+				}
+				return esc_url_raw( $value, array( $scheme ) );
+			default:
+				// response_type, code_challenge_method, state, scope.
+				return sanitize_text_field( $value );
+		}
 	}
 
 	/**
@@ -64,7 +94,8 @@ final class Consent {
 		header( 'X-Frame-Options: DENY' );
 
 		$params = self::params();
-		$check  = Rest_Routes::validate_authorize( $params );
+		// A client metadata document is only downloaded for a signed-in user who may connect apps.
+		$check = Rest_Routes::validate_authorize( $params, current_user_can( Settings::connect_capability() ) ); // phpcs:ignore WordPress.WP.Capabilities.Undetermined
 
 		if ( is_wp_error( $check ) ) {
 			$data = $check->get_error_data();

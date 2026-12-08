@@ -93,6 +93,9 @@ final class Media_Abilities extends Base {
 		if ( ! $row || ! Settings::group_enabled( 'media' ) ) {
 			return new \WP_Error( 'sitewire_link_invalid', 'This upload link is invalid, used or expired. Ask for a new one.', array( 'status' => 403 ) );
 		}
+		if ( Settings::get( 'read_only', false ) ) {
+			return new \WP_Error( 'sitewire_read_only', 'Sitewire is in read-only mode, so uploads are turned off.', array( 'status' => 403 ) );
+		}
 		$files = $request->get_file_params();
 		if ( empty( $files['file'] ) ) {
 			return new \WP_Error( 'sitewire_no_file', 'Send the file as multipart form field "file".', array( 'status' => 400 ) );

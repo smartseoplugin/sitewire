@@ -37,7 +37,35 @@ final class Option_Abilities extends Base {
 	 * @return bool
 	 */
 	private static function is_locked( $name ) {
-		return 0 === strpos( $name, 'sitewire_' ) || 0 === strpos( $name, '_transient_sw_rl_' );
+		$name = strtolower( $name );
+		foreach ( array( 'sitewire_', '_transient_sitewire_', '_transient_timeout_sitewire_', '_transient_sw_rl_', '_transient_timeout_sw_rl_' ) as $prefix ) {
+			if ( 0 === strpos( $name, $prefix ) ) {
+				return true;
+			}
+		}
+		return false;
+	}
+
+	/**
+	 * Is this option on the protected list (needs confirm=true)? Names are compared
+	 * without case, because the database matches option names without case.
+	 *
+	 * @param string $name Option name.
+	 * @return bool
+	 */
+	private static function is_protected( $name ) {
+		return in_array( strtolower( $name ), array_map( 'strtolower', self::protected_options() ), true );
+	}
+
+	/**
+	 * The option name from the input, trimmed the same way WordPress trims it
+	 * when saving, so the checks and the write always see the same name.
+	 *
+	 * @param array $input Input.
+	 * @return string
+	 */
+	private static function option_name( array $input ) {
+		return isset( $input['name'] ) && is_scalar( $input['name'] ) ? trim( (string) $input['name'] ) : '';
 	}
 
 	/**
@@ -127,14 +155,13 @@ final class Option_Abilities extends Base {
 			$rows = $wpdb->get_results( $wpdb->prepare( "SELECT option_name, LENGTH(option_value) AS size, autoload FROM {$wpdb->options} WHERE option_name NOT LIKE %s AND option_name NOT LIKE %s ORDER BY option_name LIMIT %d", $wpdb->esc_like( '_transient' ) . '%', $wpdb->esc_like( '_site_transient' ) . '%', $limit ), ARRAY_A );
 		}
 		// phpcs:enable
-		$protected = self::protected_options();
-		$out       = array();
+		$out = array();
 		foreach ( (array) $rows as $row ) {
 			$out[] = array(
 				'name'      => $row['option_name'],
 				'size'      => (int) $row['size'],
 				'autoload'  => $row['autoload'],
-				'protected' => in_array( $row['option_name'], $protected, true ) || self::is_locked( $row['option_name'] ),
+				'protected' => self::is_protected( $row['option_name'] ) || self::is_locked( $row['option_name'] ),
 			);
 		}
 		return array( 'options' => $out );
@@ -147,7 +174,7 @@ final class Option_Abilities extends Base {
 	 * @return array|\WP_Error
 	 */
 	public static function get_option( array $input ) {
-		$name = (string) $input['name'];
+		$name = self::option_name( $input );
 		if ( self::is_locked( $name ) ) {
 			return new \WP_Error( 'sitewire_locked', 'Sitewire settings can only be changed in WP Admin → Settings → Sitewire.' );
 		}
@@ -166,7 +193,7 @@ final class Option_Abilities extends Base {
 		return array(
 			'name'      => $name,
 			'value'     => $value,
-			'protected' => in_array( $name, self::protected_options(), true ),
+			'protected' => self::is_protected( $name ),
 		);
 	}
 
@@ -177,11 +204,14 @@ final class Option_Abilities extends Base {
 	 * @return true|\WP_Error
 	 */
 	private static function check_writable( array $input ) {
-		$name = (string) $input['name'];
+		$name = self::option_name( $input );
+		if ( '' === $name ) {
+			return new \WP_Error( 'sitewire_bad_name', 'Send an option name.' );
+		}
 		if ( self::is_locked( $name ) ) {
 			return new \WP_Error( 'sitewire_locked', 'Sitewire settings can only be changed in WP Admin → Settings → Sitewire.' );
 		}
-		if ( in_array( $name, self::protected_options(), true ) && empty( $input['confirm'] ) && ! self::is_dry_run( $input ) ) {
+		if ( self::is_protected( $name ) && empty( $input['confirm'] ) && ! self::is_dry_run( $input ) ) {
 			return new \WP_Error( 'sitewire_confirm_needed', 'This is an important option. Check with dry_run=true, then repeat with confirm=true.' );
 		}
 		return true;
@@ -198,7 +228,7 @@ final class Option_Abilities extends Base {
 		if ( true !== $ok ) {
 			return $ok;
 		}
-		$name = (string) $input['name'];
+		$name = self::option_name( $input );
 		$old  = get_option( $name, null );
 		if ( self::is_dry_run( $input ) ) {
 			return self::dry_run(
@@ -228,7 +258,7 @@ final class Option_Abilities extends Base {
 		if ( true !== $ok ) {
 			return $ok;
 		}
-		$name = (string) $input['name'];
+		$name = self::option_name( $input );
 		if ( null === get_option( $name, null ) ) {
 			return new \WP_Error( 'sitewire_not_found', 'No option with that name.' );
 		}

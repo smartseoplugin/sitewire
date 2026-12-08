@@ -5,6 +5,8 @@
 # Needs: php, composer, python3, curl, unzip, rsync. Run "composer install" first.
 # Usage: bash tests/run-e2e.sh            (code group off)
 #        SITEWIRE_CODE=1 bash tests/run-e2e.sh   (also tests Run PHP code + sandbox)
+#        SITEWIRE_CIMD=1 bash tests/run-e2e.sh   (switches on client metadata documents; ChatGPT check needs internet)
+#        SITEWIRE_WPORG=1 bash tests/run-e2e.sh  (tests the content-only WordPress.org build)
 set -euo pipefail
 
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -44,9 +46,17 @@ wp option update siteurl "$url" --quiet
 wp rewrite structure '/%postname%/' --quiet
 
 rsync -a --exclude tests/.site --exclude .git "$plugin/" wp/wp-content/plugins/sitewire/
+if [ -n "${SITEWIRE_WPORG:-}" ]; then
+	# Same files the WordPress.org build leaves out (bin/build-zip.sh --wporg).
+	(cd wp/wp-content/plugins/sitewire/includes && rm -f class-sandbox.php class-path-guard.php \
+		abilities/class-code-abilities.php abilities/class-file-abilities.php abilities/class-user-abilities.php abilities/class-option-abilities.php)
+fi
 wp plugin activate sitewire --quiet
 if [ -n "${SITEWIRE_CODE:-}" ]; then
 	wp option patch update sitewire_settings groups code 1 --quiet
+fi
+if [ -n "${SITEWIRE_CIMD:-}" ]; then
+	wp option patch insert sitewire_settings allow_cimd 1 --quiet 2>/dev/null || wp option patch update sitewire_settings allow_cimd 1 --quiet
 fi
 SITEWIRE_APP_PASSWORD="$(wp user application-password create admin e2e --porcelain)"
 export SITEWIRE_APP_PASSWORD

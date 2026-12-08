@@ -5,6 +5,28 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 
 ## [Unreleased]
 
+## [0.3.0] - 2026-12-08
+
+Changes after the WordPress.org plugin review.
+
+### Changed
+- WordPress.org build is content tools only: it also leaves out the Files, Users and Options ability groups (and `class-path-guard.php`). Groups whose code is not in the build are hidden everywhere. The GitHub build still has every group.
+- Client ID Metadata Documents are off by default (new setting "Client metadata documents"). When on, a document is only downloaded on the consent screen, for a signed-in user who may connect apps; the public authorize address and the token endpoint never make outgoing requests. `client_id_metadata_document_supported` is only advertised when on. ChatGPT uses dynamic client registration otherwise.
+- Resource indicators must be exactly one of the two MCP addresses, and bearer tokens are only accepted when their resource is one of them.
+- Loopback redirect URIs must match scheme, host, path and query; only the port may differ.
+- Consent screen parameters are sanitized.
+- Rate-limit transients use the `sitewire_rl_` prefix.
+
+### Security
+- `create-post` / `update-post`: `publish`, `private` and `future` need the post type's publish capability; setting another author needs `edit_others_posts`.
+- `create-user`: a role other than the site's default role needs `promote_users`.
+- Media upload links refuse uploads while read-only mode is on.
+- Options: names are trimmed and compared without case before the protected and locked checks.
+
+### Added
+- Suggested privacy policy text about the activity log.
+- Tests: ChatGPT sign-in with dynamic registration, CIMD only with `SITEWIRE_CIMD=1`, a `SITEWIRE_WPORG=1` mode for the content-only build, refused resource and loopback-query mismatches, padded option names.
+
 ## [0.2.1] - 2026-12-07
 
 ### Added
@@ -35,6 +57,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and 
 - Dry-run option on every destructive ability.
 - Settings screen: ability group switches, read-only mode, rate limit, connected apps with Disconnect, and an activity log of every ability call.
 
-[Unreleased]: https://github.com/smartseoplugin/sitewire/compare/v0.2.1...HEAD
+[Unreleased]: https://github.com/smartseoplugin/sitewire/compare/v0.3.0...HEAD
+[0.3.0]: https://github.com/smartseoplugin/sitewire/releases/tag/v0.3.0
 [0.2.1]: https://github.com/smartseoplugin/sitewire/releases/tag/v0.2.1
 [0.2.0]: https://github.com/smartseoplugin/sitewire/releases/tag/v0.2.0
