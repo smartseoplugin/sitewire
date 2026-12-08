@@ -35,6 +35,6 @@ svn cp trunk tags/0.2.1
 svn commit -m "Release 0.2.1" --username smartseoplugin
 ```
 
-Banners, icons and screenshots go in the top-level `assets/` folder of SVN (for example `banner-772x250.png`, `icon-256x256.png`, `screenshot-1.png`).
+Banners, icons and screenshots go in the top-level `assets/` folder of SVN, not in `trunk/`. They are ready in this repo's `.wordpress-org/` folder (`icon.svg`, `icon-128x128.png`, `icon-256x256.png`, `banner-772x250.png`, `banner-1544x500.png`); copy them with `cp .wordpress-org/* ../sitewire-svn/assets/` and `svn add` them. The source SVGs for every logo are in `brand/`.
 
 For each new version: update `trunk/`, copy it to `tags/X.Y.Z`, and make sure `Stable tag:` in `trunk/readme.txt` matches.

@@ -1,4 +1,18 @@
-# Sitewire
+<p align="center">
+  <img src="brand/logo-512.png" width="120" height="120" alt="Sitewire logo">
+</p>
+
+<h1 align="center">Sitewire</h1>
+
+<p align="center"><b>Connect Claude, ChatGPT and Codex to your WordPress site.</b><br>
+A free WordPress MCP server with OAuth sign-in, by <a href="https://smartleading.net/">Smart Leading</a>.</p>
+
+<p align="center">
+  <a href="https://github.com/smartseoplugin/sitewire/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/smartseoplugin/sitewire?label=download"></a>
+  <img alt="WordPress 6.9+" src="https://img.shields.io/badge/WordPress-6.9%2B-21759b">
+  <img alt="PHP 7.4+" src="https://img.shields.io/badge/PHP-7.4%2B-777bb4">
+  <img alt="License GPL-2.0-or-later" src="https://img.shields.io/badge/license-GPL--2.0--or--later-blue">
+</p>
 
 Sitewire turns a WordPress site into an **MCP server**, so AI assistants like **Claude**, **ChatGPT** and **Codex** can read and manage the site for you.
 

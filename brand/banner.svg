@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1544 500" width="1544" height="500">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1E3A8A"/>
+      <stop offset="0.55" stop-color="#3730A3"/>
+      <stop offset="1" stop-color="#6D28D9"/>
+    </linearGradient>
+    <linearGradient id="tile" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <rect width="1544" height="500" fill="url(#bg)"/>
+  <g transform="translate(120 110) scale(0.546875)">
+    <rect width="512" height="512" rx="112" fill="url(#tile)"/>
+    <path d="M352 160 H208 A48 48 0 0 0 208 256 H304 A48 48 0 0 1 304 352 H160" fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+    <circle cx="360" cy="160" r="34" fill="#fff"/><circle cx="360" cy="160" r="13" fill="#4F46E5"/>
+    <circle cx="152" cy="352" r="34" fill="#fff"/><circle cx="152" cy="352" r="13" fill="#6D3FE8"/>
+  </g>
+  <g font-family="-apple-system, 'SF Pro Display', 'Helvetica Neue', Arial, sans-serif" fill="#fff">
+    <text x="460" y="235" font-size="104" font-weight="800" letter-spacing="-2">Sitewire</text>
+    <text x="464" y="305" font-size="38" font-weight="500" opacity="0.92">Connect Claude, ChatGPT &amp; Codex to WordPress</text>
+    <text x="464" y="365" font-size="26" font-weight="500" opacity="0.7">MCP server · OAuth sign-in · by Smart Leading</text>
+  </g>
+</svg>

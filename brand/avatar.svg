@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2563EB"/>
+      <stop offset="1" stop-color="#7C3AED"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" fill="url(#bg)"/>
+  <!-- An "S" drawn as a wire with a connector at each end: your site, wired to AI. -->
+  <path d="M352 160 H208 A48 48 0 0 0 208 256 H304 A48 48 0 0 1 304 352 H160"
+        fill="none" stroke="#fff" stroke-width="44" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="360" cy="160" r="34" fill="#fff"/>
+  <circle cx="360" cy="160" r="13" fill="#4F46E5"/>
+  <circle cx="152" cy="352" r="34" fill="#fff"/>
+  <circle cx="152" cy="352" r="13" fill="#6D3FE8"/>
+</svg>
