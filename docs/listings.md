@@ -18,7 +18,7 @@ Copy-and-paste text and files for MCP directories and marketplaces. Most directo
 - **Name:** Sitewire
 - **GitHub:** https://github.com/smartseoplugin/sitewire
 - **Website:** https://smartleading.net/
-- **Author:** Smart Leading Solutions
+- **Author:** Smart Leading Solutions LLC
 - **License:** GPL-2.0-or-later (free, open source)
 - **Type:** Remote MCP server (Streamable HTTP) that runs inside your own WordPress site. Self-hosted: install the plugin, then connect.
 - **Server address:** `https://YOUR-SITE/wp-json/sitewire/mcp` (Claude) or `https://YOUR-SITE/wp-json/sitewire/mcp/tools` (ChatGPT, Codex)
@@ -32,7 +32,7 @@ Copy-and-paste text and files for MCP directories and marketplaces. Most directo
 
 ## One-paragraph description
 
-> Sitewire is a free WordPress plugin that turns your site into an MCP server. Claude, ChatGPT, Codex and other MCP clients can then read and manage your site: write draft posts, edit pages, fix menus, update Yoast SEO fields, upload media and work with files. Sign-in is OAuth: add your site's address in the AI app, log in to WordPress and click Approve. You choose what the AI may do with on/off switches, a read-only mode and dry runs, and every action is recorded in an activity log. Built on the WordPress Abilities API and the official WordPress MCP Adapter. Made by Smart Leading (smartleading.net).
+> Sitewire is a free WordPress plugin that turns your site into an MCP server. Claude, ChatGPT, Codex and other MCP clients can then read and manage your site: write draft posts, edit pages, fix menus, update Yoast SEO fields, upload media and work with files. Sign-in is OAuth: add your site's address in the AI app, log in to WordPress and click Approve. You choose what the AI may do with on/off switches, a read-only mode and dry runs, and every action is recorded in an activity log. Built on the WordPress Abilities API and the official WordPress MCP Adapter. Made by Smart Leading Solutions LLC (smartleading.net).
 
 ## Install steps (for the listing's "How to use" box)
 

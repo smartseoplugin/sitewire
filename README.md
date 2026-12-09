@@ -5,7 +5,7 @@
 <h1 align="center">Sitewire</h1>
 
 <p align="center"><b>Connect Claude, ChatGPT and Codex to your WordPress site.</b><br>
-A free WordPress MCP server with OAuth sign-in, by <a href="https://smartleading.net/">Smart Leading</a>.</p>
+A free WordPress MCP server with OAuth sign-in, by <a href="https://smartleading.net/">Smart Leading Solutions LLC</a>.</p>
 
 <p align="center">
   <a href="https://github.com/smartseoplugin/sitewire/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/smartseoplugin/sitewire?label=download"></a>
@@ -168,7 +168,7 @@ Client metadata documents are off by default in both builds (Settings → Sitewi
 
 ## Who makes Sitewire
 
-Sitewire is built and maintained by [Smart Leading](https://smartleading.net/). Need help connecting AI assistants to your WordPress site? Visit [smartleading.net](https://smartleading.net/).
+Sitewire is built and maintained by [Smart Leading Solutions LLC](https://smartleading.net/). Need help connecting AI assistants to your WordPress site? Visit [smartleading.net](https://smartleading.net/).
 
 ## License
 

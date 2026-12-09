@@ -16,7 +16,7 @@ Sitewire turns your WordPress site into an MCP (Model Context Protocol) server. 
 
 It is built on the WordPress Abilities API (in core since WordPress 6.9) and the official WordPress MCP Adapter.
 
-Sitewire is made by [Smart Leading](https://smartleading.net/).
+Sitewire is made by [Smart Leading Solutions LLC](https://smartleading.net/).
 
 **How it connects**
 

@@ -184,9 +184,9 @@ final class Settings_Page {
 			<p class="sw-credit">
 				<?php
 				printf(
-					/* translators: %s: link to the Smart Leading website */
+					/* translators: %s: link to the Smart Leading Solutions LLC website */
 					esc_html__( 'Sitewire is made by %s.', 'sitewire' ),
-					'<a href="https://smartleading.net/" target="_blank" rel="noopener">Smart Leading</a>'
+					'<a href="https://smartleading.net/" target="_blank" rel="noopener">Smart Leading Solutions LLC</a>'
 				);
 				?>
 			</p>
