@@ -52,3 +52,19 @@ Copy-and-paste text and files for MCP directories and marketplaces. Most directo
 | PulseMCP | https://pulsemcp.com/submit (also reads the official registry) |
 | mcp.so | "Submit" on the site, GitHub URL |
 | Cline MCP Marketplace | New issue at https://github.com/cline/mcp-marketplace with the repo URL and `brand/logo-400.png` |
+
+## Glama (container build)
+
+Glama starts each server in a Debian container to read its tools. Sitewire runs inside WordPress, so `bin/glama-setup.sh` builds a throwaway WordPress (SQLite) with Sitewire and Yoast SEO, and installs `sitewire-mcp`, which serves every ability as a tool over stdio (`wp mcp-adapter serve --server=sitewire-tools`). On the Glama admin page for the server, under Dockerfile:
+
+- **Build steps:**
+  ```json
+  ["apt-get update && apt-get install -y --no-install-recommends php-cli php-sqlite3 php-mbstring php-xml php-curl php-zip unzip curl ca-certificates", "bash bin/glama-setup.sh"]
+  ```
+- **CMD arguments:**
+  ```json
+  ["/usr/local/bin/sitewire-mcp"]
+  ```
+- **Environment variables / placeholder parameters:** none (`{}`). No keys or passwords are needed.
+
+Test it on any machine with PHP: `SITEWIRE_WP_DIR=/tmp/wp SITEWIRE_BIN_DIR=/tmp/bin bash bin/glama-setup.sh`, then run `/tmp/bin/sitewire-mcp` and send MCP messages on stdin.
